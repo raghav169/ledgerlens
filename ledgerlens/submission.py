@@ -1,5 +1,6 @@
 """Build a deterministic CodaLab upload from the verified frozen graph replay."""
 
+import argparse
 import hashlib
 import json
 import runpy
@@ -13,6 +14,9 @@ from .report import official_executor
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--from-local", action="store_true")
+    args = parser.parse_args()
     if Path("/sys/class/dmi/id/sys_vendor").read_text().strip() != "Amazon EC2":
         raise RuntimeError("Run only on EC2")
     queries, _ = load("test")
@@ -33,9 +37,13 @@ def main():
     evaluate = runpy.run_path(str(LOCAL / "finqa_evaluate.py"))["evaluate_result"]
     with redirect_stdout(StringIO()):
         execution, program = evaluate(str(source), str(LOCAL / "test.json"))
-    if execution != 895 / 1147:
-        raise ValueError("Score differs from frozen graph run")
-    target = LOCAL / "submission.zip"
+    directory = LOCAL if args.from_local else Path("docs")
+    metrics = json.loads((directory / "consensus-report.json").read_text())["systems"][
+        "graph"
+    ]
+    if metrics["n"] != len(data) or execution != metrics["correct"] / len(data):
+        raise ValueError("Score differs from verified graph report")
+    target = LOCAL / ("submission-live.zip" if args.from_local else "submission.zip")
     payload = json.dumps(data, separators=(",", ":")).encode()
     with ZipFile(target, "w") as archive:
         archive.writestr(

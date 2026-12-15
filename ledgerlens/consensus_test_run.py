@@ -83,7 +83,7 @@ def validate_decision(row, decision, evidence):
         raise ValueError("Selection contradicts recorded verdict")
 
 
-def selected_row(row, decision, page):
+def selected_row(row, decision, page, prices=(5.50, 27.50)):
     if (
         decision["qid"] != row["qid"]
         or decision["system"] != row["system"]
@@ -99,7 +99,7 @@ def selected_row(row, decision, page):
     updated = dict(other if decision["prediction"] != row["prediction"] else row)
     for call in decision["calls"]:
         updated["total_ms"] += call["ms"]
-        updated["usd"] += cost(call["usage"])
+        updated["usd"] += cost(call["usage"], prices)
         updated["input_tokens"] += call["usage"]["inputTokens"]
         updated["output_tokens"] += call["usage"]["outputTokens"]
     return updated, other
@@ -111,6 +111,8 @@ def main():
     mode.add_argument("--live", action="store_true")
     mode.add_argument("--audit-cache", action="store_true")
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--from-local", action="store_true")
+    parser.add_argument("--prices", nargs=2, type=float, default=[5.50, 27.50])
     args = parser.parse_args()
     if Path("/sys/class/dmi/id/sys_vendor").read_text().strip() != "Amazon EC2":
         parser.error("Run only on EC2")
@@ -118,7 +120,9 @@ def main():
     pages = {qid: (page, q) for qid, page, q in queries}
     groups = defaultdict(list)
     executor = official_executor()
-    with ARCHIVE.open() as traces, DECISIONS.open() as reviews:
+    archive = LOCAL / ARCHIVE.name if args.from_local else ARCHIVE
+    reviews_path = LOCAL / DECISIONS.name if args.from_local else DECISIONS
+    with archive.open() as traces, reviews_path.open() as reviews:
         for entry, decision in zip(
             map(json.loads, traces), map(json.loads, reviews), strict=True
         ):
@@ -126,7 +130,7 @@ def main():
                 raise ValueError("Mismatched review")
             qid = entry["qid"]
             page, q = pages[qid]
-            row = materialize(restore(entry, page, q), page, decision)
+            row = materialize(restore(entry, page, q), page, decision, args.prices)
             verify_row(row, page, executor)
             groups[qid].append(row)
     if groups.keys() != pages.keys() or any(
@@ -137,7 +141,7 @@ def main():
     if args.live or args.audit_cache:
         decisions = generate(groups, pages, offline=args.audit_cache)
     else:
-        with RECORDS.open() as stream:
+        with (LOCAL / RECORDS.name if args.from_local else RECORDS).open() as stream:
             decisions = list(map(json.loads, stream))
     base = [r for group in groups.values() for r in group]
     rows, control = [], {}
@@ -145,23 +149,25 @@ def main():
     for row, decision in zip(base, decisions, strict=True):
         qid = row["qid"]
         page = pages[qid][0]
-        updated, other = selected_row(row, decision, page)
+        updated, other = selected_row(row, decision, page, args.prices)
         verify_row(other, page, executor)
         prior = control.setdefault(qid, dict(other, system="independent"))
         if prior["raw"] != other["raw"] or prior["prediction"] != other["prediction"]:
             raise ValueError("Independent program varied by system")
         for call in decision["calls"]:
-            unique[call["key"]] = cost(call["usage"])
+            unique[call["key"]] = cost(call["usage"], args.prices)
         rows.append(updated)
     result = report(
         rows,
         leaderboard() if args.refresh else BOARD,
-        [5.50, 27.50],
+        args.prices,
         prefix="consensus-",
     )
     result["budget"] = (
         "Archived reviewed inputs plus all excerpt rows with period projection; adjudicator sees full excerpt"
     )
+    if args.from_local:
+        result["budget"] = result["budget"].replace("Archived", "Local")
     for metrics in result["systems"].values():
         # Selected-program context is not a retrieval recall measurement.
         for name in ("all_gold", "recall", "retrieval_ms_p50_p95"):

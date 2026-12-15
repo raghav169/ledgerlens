@@ -52,6 +52,26 @@ of the foundation model to public benchmark data is unknown.
 [Consensus report](consensus-report.json) · [Method and controls](consensus.md) ·
 [Original report](test-report.json) · [Reviewed report](second-pass-report.json)
 
+### Standalone reader
+
+Giving the alternative solver the supplied excerpt without any retrieval seed
+produced 877/1,147 correct (76.46%). It still projects table periods and uses
+training-only hints. It beats the expanded graph review (851) at lower model
+cost ($0.01378 vs $0.01847 per question). Its median call was 1,954.54 ms;
+that excludes prompt preparation and differs from the summed times below.
+Consensus adds 18 answers (32 wins, 14 losses; +1.57 points, 95% paired
+excerpt interval +0.43 to +2.77). No full-filing search was evaluated.
+
+The graph reader and sibling baseline tied at 620/883 development answers.
+On public test they selected identical sets on 1,079 questions. The typed graph
+is a rule-based policy on schedule membership, labels and dates. A path records
+provenance, not a causal explanation: 4,690 of 11,420 graph-selected items
+have a `HAS_DISCLOSURE` path, which gets no graph-specific score boost.
+The dense baseline uses quantized MiniLM-L6; stronger encoders were not tested.
+
+Run `make controls` for the aggregate calculations. The solver is shared across
+seeds, so only the first call per graph record is charged for this control.
+
 ### What does each configuration cost?
 
 USD per question and p50 / p95 seconds of summed service time from the original
@@ -191,15 +211,23 @@ Override `INPUT_USD_M` and `OUTPUT_USD_M` together if the rate changes.
 ```sh
 make setup db
 .venv/bin/python -m ledgerlens.run --live --limit 5 --prices 5.50 27.50
-make eval
+make eval LIVE=1  # paid: all three stages from local inputs
 make report  # audit a completed live run again without inference
 ```
 
-The pilot makes 20 paid requests. `make eval` runs dense, fusion, siblings and
+The pilot makes 20 paid requests. `make eval-first` runs dense, fusion, siblings and
 graph on all 1,147 [public FinQA test questions](https://github.com/czyssrs/FinQA)
 (4,588 model requests before retries). It sends selected public evidence and
 questions to Bedrock. Identical runs resume from per-request files with the
 original timings. Use a fresh checkout for a fully uncached rerun.
+
+`make eval LIVE=1` runs that first pass and then consumes the new local
+`finqa-run.jsonl` and `review-decisions.jsonl` in sequence, not the published
+archives. It scores the resulting graph programs into `submission-live.zip`
+without uploading them. The original run's estimated charges after sharing
+requests were $42.37 + $23.40 + $21.26 across the three stages. New model
+outputs, costs and timings can differ. Save the `.local/` reports before
+replaying, since both modes use the same report filenames.
 
 The live reader uses up to **10 items / 1,280 MiniLM tokens** per method
 before adding numeric reference IDs. This differs from the five-item dev

@@ -12,16 +12,18 @@ also downloads the MiniLM model and the HydraDB container.
 
 ```sh
 make test
-make benchmark
+make eval
 make demo-consensus
-make rerank
 ```
 
-`benchmark` fails if any of the three replayed JSON reports differs from the
+`make eval` combines `rerank`, `benchmark`, `controls` and `submission`.
+It does not call Bedrock. Use `make benchmark` alone to skip Docker and
+verify just the archived reader runs. `benchmark` fails if a report differs from the
 checked-in results. `rerank` uses online question embeddings and a 10-item,
 1,280-token budget. It checks all four strategies against the original
 evidence order and content, not against timings. Neither target buys model
-calls. Paid commands are documented separately in the README and method notes.
+calls. `make eval LIVE=1` is a separate, paid run. See the
+[inference instructions](benchmark.md#paid-evaluation) before running it.
 
 For a second checkout on the same host, set `export BOLT_PORT=27687 HEALTH_PORT=29090`
 before starting the database and keep those variables set for subsequent runs.

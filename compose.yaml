@@ -1,6 +1,6 @@
 services:
   hydra:
-    image: ghcr.io/hydra-db/hydradb:0.5.0
+    image: ghcr.io/hydra-db/hydradb:0.5.0@sha256:6edb164cfe06015443bbc67003c68ee5e04e42b2d4f088779867ff1654b9bc0b
     user: "${LOCAL_UID}:${LOCAL_GID}"
     group_add: ["10001"]
     tmpfs:

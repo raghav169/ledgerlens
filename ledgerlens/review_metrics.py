@@ -11,11 +11,11 @@ from .review import audit_context, choose
 from .run import summarize
 
 
-def cost(usage):
-    return (5.50 * usage["inputTokens"] + 27.50 * usage["outputTokens"]) / 1e6
+def cost(usage, prices=(5.50, 27.50)):
+    return (prices[0] * usage["inputTokens"] + prices[1] * usage["outputTokens"]) / 1e6
 
 
-def materialize(row, page, decision):
+def materialize(row, page, decision, prices=(5.50, 27.50)):
     if decision["qid"] != row["qid"]:
         raise ValueError("Wrong review ID")
     docs = page.evidence()
@@ -51,7 +51,7 @@ def materialize(row, page, decision):
         total_ms=row["total_ms"] + decision["ms"],
         input_tokens=row["input_tokens"] + usage["inputTokens"],
         output_tokens=row["output_tokens"] + usage["outputTokens"],
-        usd=row["usd"] + cost(usage),
+        usd=row["usd"] + cost(usage, prices),
     )
 
 

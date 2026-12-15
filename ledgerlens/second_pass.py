@@ -63,6 +63,8 @@ def main():
         "--live", action="store_true", help="Paid second pass over frozen predictions"
     )
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--from-local", action="store_true")
+    parser.add_argument("--prices", type=float, nargs=2, default=[5.50, 27.50])
     args = parser.parse_args()
     if Path("/sys/class/dmi/id/sys_vendor").read_text().strip() != "Amazon EC2":
         parser.error("Run on EC2")
@@ -70,7 +72,8 @@ def main():
     pages = {qid: (page, q) for qid, page, q in queries}
     groups = defaultdict(list)
     executor = official_executor()
-    with ARCHIVE.open() as stream:
+    archive = LOCAL / ARCHIVE.name if args.from_local else ARCHIVE
+    with archive.open() as stream:
         for record in map(json.loads, stream):
             qid = record["qid"]
             row = restore(record, *pages[qid])
@@ -84,25 +87,27 @@ def main():
     if args.live:
         decisions = run_review(groups, pages)
     else:
-        with DECISIONS.open() as stream:
+        with (
+            LOCAL / DECISIONS.name if args.from_local else DECISIONS
+        ).open() as stream:
             decisions = list(map(json.loads, stream))
     originals = [row for group in groups.values() for row in group]
     rows = []
     for row, decision in zip(originals, decisions, strict=True):
         if row["system"] != decision["system"]:
             raise ValueError("Wrong system")
-        rows.append(materialize(row, pages[row["qid"]][0], decision))
+        rows.append(materialize(row, pages[row["qid"]][0], decision, args.prices))
     result = report(
         rows,
         leaderboard() if args.refresh else BOARD,
-        [5.50, 27.50],
+        args.prices,
         prefix="reviewed-",
     )
     result["budget"] = {
         "primary": result["budget"],
         "auxiliary": {"limit": 5, "cap": 640},
     }
-    unique = {d["request"]: cost(d["usage"]) for d in decisions}
+    unique = {d["request"]: cost(d["usage"], args.prices) for d in decisions}
     result["unique_review_requests"] = len(unique)
     result["estimated_unique_review_usd"] = math.fsum(unique.values())
     result["review_vs_original"] = {}

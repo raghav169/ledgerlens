@@ -55,9 +55,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:#4f6159}
 <small class="flag" id="status"></small><div class="meta" id="meta"></div>
 <h2>Calculation</h2><div id="steps"></div></div>
 <div><h2>Source evidence</h2><div id="citations"></div>
-<details><summary>All retrieved passages</summary><div id="evidence"></div></details></div>
+<details><summary>Evidence available to the selected calculation</summary><div id="evidence"></div></details></div>
 </div></section>
-<footer>SelfGraph + HydraDB &nbsp; / &nbsp; Source matches confirm numbers, not their interpretation. Costs are estimated reader charges.</footer>
+<footer>SelfGraph + HydraDB &nbsp; / &nbsp; Paths show source provenance, not why a row ranked. Source matches confirm numbers, not their interpretation. Costs are estimated reader charges.</footer>
 </main>
 <script type="application/json" id="records">__CASES__</script>
 <script>
@@ -110,7 +110,7 @@ function render(){
     const line=Array.from(r.lines[s.source]),[start,end]=s.spans[0];
     const p=add(article,'p',line.slice(0,start).join(''));
     add(p,'mark',line.slice(start,end).join(''));p.append(line.slice(end).join(''));
-    const info=add(article,'details','');add(info,'summary','Source path and SHA-256');
+    const info=add(article,'details','');add(info,'summary','Source provenance and SHA-256');
     add(info,'div',s.path.join(' / '));add(info,'div',s.digest);
   }
   for(const [key,line] of Object.entries(r.lines))add(el('evidence'),'p',`${key} / ${line}`);

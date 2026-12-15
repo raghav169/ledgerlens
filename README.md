@@ -31,6 +31,12 @@ interval: +3.30 to +7.05). Against the stronger table-sibling baseline it gained
 policies, not the database engine in isolation. Median retrieval itself took
 28.7 ms for graph versus 6.8 ms for dense.
 
+The graph and table-sibling policies chose the same evidence set on 1,079
+of 1,147 questions. The 16-answer gain comes from the other 68. On the
+[development split](docs/dev-review-report.json), both got 620/883 right.
+The graph uses rules over row labels and dates within one excerpt; equivalent
+metadata could be stored outside a graph database.
+
 Complete evidence means the selected rows include every annotated support item.
 Costs are estimated Bedrock reader charges. Times sum retrieval and reader
 service time, excluding indexing and queueing. [Source: fixed-budget report](docs/test-report.json)
@@ -53,6 +59,14 @@ a second reader to solve the question from a wider view of the excerpt.
 If the two results differ, a selector can switch by citing an operand in the
 alternative calculation. The graph consensus path cost about **$0.035 per
 question** and took **4.75 s median**.
+
+**What if we skip retrieval?** The standalone reader uses the supplied excerpt
+with period-based column filtering and training examples, without a retrieved
+draft. It got **877/1,147 (76.46%)** for **$0.01378/question** and **1.95 s**
+median model time. That is more accurate and cheaper than the reviewed graph
+on these short excerpts. Consensus adds 18 correct answers over this control.
+The case for retrieval here is selecting evidence under a fixed budget, not
+beating unrestricted context. [Control details](docs/benchmark.md#standalone-reader)
 
 ![Graph minus dense accuracy: +5.14 points with fixed context, +2.70 after review, +0.09 with wide consensus. The last confidence interval crosses zero.](assets/benchmark.svg)
 
@@ -80,7 +94,8 @@ make demo-consensus
 
 Open `.local/review-test-consensus.html` locally. Filter for **Graph wins vs dense**,
 switch between methods, then try **Graph losses vs dense**. Expand a citation
-to inspect its path and digest. Keep the generated viewer local: it contains
+to inspect its path and digest. A path shows where a source belongs, not
+why the ranker selected it. Keep the generated viewer local: it contains
 the source excerpts and reference answers.
 
 | Goal | Command | What runs |
@@ -89,14 +104,15 @@ the source excerpts and reference answers.
 | Recompute retrieval | `make rerank` | Start HydraDB and verify 4,588 ordered evidence sets; requires Docker Compose, curl and OpenSSL |
 | Inspect fixed-budget answers | `make demo` | Build the original four-way viewer |
 | Check the upstream scorer | `make submission` | Score and package public predictions locally; no upload |
-| Run fresh first-pass inference | `make eval` | **Paid** Bedrock calls for all four methods; [setup and pricing](docs/benchmark.md#paid-evaluation) |
+| Verify the complete public run | `make eval` | Live retrieval, frozen reader replay, control statistics and upstream scoring. Requires Docker; no Bedrock calls |
+| Regenerate all three stages | `make eval LIVE=1` | **Paid** Bedrock inference, all four methods. Use a fresh checkout. [Setup and pricing](docs/benchmark.md#paid-evaluation) |
 
 ## How does LedgerLens trace a calculation?
 
 1. [SelfGraph extraction](ledgerlens/graph.py) links a filing excerpt to a schedule, headers, rows, totals, tail periods and numeric disclosures. Gold annotations never enter the index.
 2. [Retrieval](ledgerlens/retrieval.py) keeps two fusion seeds. Live HydraDB traversal supplies typed relationships that help rank the denominator, reporting period or final maturity bucket.
 3. [The reader](ledgerlens/reader.py) proposes up to 12 operations over numbered operands. Python checks page revisions, exact source spans and digests before executing the program.
-4. [Replay](ledgerlens/report.py) translates the calculation into FinQA tokens and checks the result against the upstream executor. The viewer distinguishes graph paths from auxiliary and excerpt evidence.
+4. [Replay](ledgerlens/report.py) translates the calculation into FinQA tokens and checks the result against the upstream executor. The viewer distinguishes graph provenance from auxiliary and excerpt evidence.
 
 ## Who would use it?
 
@@ -108,6 +124,7 @@ The first proposed pilot is one recurring debt review at a boutique credit
 research team. Compare reviewer minutes and sign, unit and period corrections
 against the team's spreadsheet before testing a $149 per seat monthly price.
 This is a pilot proposal, not a claim of customers or validated demand.
+See the [pilot design, alternatives and buying criteria](docs/pilot.md).
 
 ## Scope and ranking
 
