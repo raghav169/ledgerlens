@@ -132,7 +132,7 @@ def references(subset):
         )
 
 
-def run(subset, mode, bedrock):
+def run(subset, mode, bedrock, workers=4):
     pool, queries = corpus(subset)
     expected = json.loads(Path("t2/retrieval-report.json").read_text())[subset][
         "bm25_graph"
@@ -184,9 +184,9 @@ def run(subset, mode, bedrock):
     pending = [k for k in keys if k not in records]
     with (
         path.open("a" if bedrock else "w") as f,
-        ThreadPoolExecutor(max_workers=4) as workers,
+        ThreadPoolExecutor(max_workers=workers) as pool_,
     ):
-        for k, result in zip(pending, workers.map(predict, pending), strict=True):
+        for k, result in zip(pending, pool_.map(predict, pending), strict=True):
             row = {
                 "id": k,
                 "model": reader.MODEL if bedrock else "rules",
@@ -225,8 +225,10 @@ def main():
         choices=["dev", "full"],
         help="Bedrock: 100 dev or 23,088 full requests",
     )
-    mode = parser.parse_args().paid or "rules"
-    bedrock = reader.client(4) if mode != "rules" else None
+    parser.add_argument("--workers", type=int, default=4, help="Concurrent requests")
+    args = parser.parse_args()
+    mode = args.paid or "rules"
+    bedrock = reader.client(args.workers) if mode != "rules" else None
     report = {
         "revision": REV,
         "reader": reader.MODEL if bedrock else "rules",
@@ -235,7 +237,7 @@ def main():
     for subset in SIZES:
         if mode == "dev" and subset == "ConvFinQA":
             continue
-        report[subset] = run(subset, mode, bedrock)
+        report[subset] = run(subset, mode, bedrock, args.workers)
     (ROOT / f"{mode}-nm.json").write_text(json.dumps(report, indent=2) + "\n")
 
 

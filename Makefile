@@ -73,3 +73,6 @@ judge-dev:
 	uv run --frozen python -m ledgerlens.judge_dev --live
 demo-consensus: setup
 	$(PY) -m ledgerlens.demo --consensus
+
+app: setup db
+	BOLT_PORT=$(BOLT_PORT) uv run --frozen python -m ledgerlens.app

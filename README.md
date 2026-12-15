@@ -17,7 +17,7 @@ reader, same evidence budget**, at $0.0091 per question and 1.08 s median latenc
 configuration scores **78.03% execution accuracy (895/1,147)**, above the top
 displayed entry of 75.43%. [Rank details and caveats](#where-does-ledgerlens-rank)
 
-[Reproduce the results](#quickstart) · [Benchmark protocol](docs/benchmark.md) ·
+**[Live demo: graph vs vector RAG](https://strategic-gym-privacy-risks.trycloudflare.com)** · [Reproduce the results](#quickstart) · [Benchmark protocol](docs/benchmark.md) ·
 [Reader experiments](docs/consensus.md) · [Runbook](docs/release.md) ·
 [Interactive showcase](t2/showcase.html) · [Cite LedgerLens](CITATION.cff)
 
@@ -131,6 +131,7 @@ the source excerpts and reference answers.
 | Check the upstream scorer | `make submission` | Score and package public predictions locally; no upload |
 | Verify the complete public run | `make eval` | Live retrieval, frozen reader replay, control statistics and upstream scoring. Requires Docker; no Bedrock calls |
 | Regenerate all three stages | `make eval LIVE=1` | **Paid** Bedrock inference, all four methods. Use a fresh checkout. [Setup and pricing](docs/benchmark.md#paid-evaluation) |
+| Run the live demo | `make app` | Serve live graph-vs-vector comparisons on port 8787; **paid** Bedrock calls, capped by `APP_LIVE_CAP` |
 
 ## How does LedgerLens trace a calculation?
 
