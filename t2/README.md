@@ -7,7 +7,39 @@ the local environment and HydraDB are not already running. Then run:
 .venv/bin/python -m unittest t2.test_pilot
 OPENBLAS_NUM_THREADS=2 .venv/bin/python -m t2.pilot
 .venv/bin/python -m t2.full
+.venv/bin/python -m t2.answers
 ```
+
+## Number Match: rules-only control
+
+The default run uses no LLM. It ranks table labels on the three retrieved
+pages, then extracts a cell or computes change using the LedgerLens program
+executor. This deliberately narrow heuristic cannot solve general questions.
+It does not reuse predictions from the original FinQA experiment.
+
+| Reader | FinQA | ConvFinQA | TAT-DQA | Weighted NM |
+|---|---:|---:|---:|---:|
+| Sonnet 5.5 + hybrid RRF (board) | 78.1% | 84.4% | 73.5% | 76.8% |
+| GPT-5.4 + metadata BM25 (board) | 76.1% | 80.6% | 69.9% | 73.7% |
+| LedgerLens rules only (local) | 4.90% | 25.25% | 23.55% | 17.12% |
+
+[Board snapshot, 15 December 2026](https://t2ragbench.demo.hcds.uni-hamburg.de/) vs.
+[local report](rules-nm.json). The board rows use different retrievers and
+generators. This is not a model ablation or an official ranking.
+
+3,952 of 23,088 matched; only 2,397 matched the signed numeric value
+exactly. All 878 abstentions or invalid results count as misses. The
+[public Number Match code](https://github.com/uhh-hcds/encourage/blob/31fdb065d9122a32046866ee531e712c15b8ab13/src/encourage/metrics/number_match.py)
+compares magnitudes after power-of-ten normalization with a strict 1%
+tolerance and a near-zero threshold of 0.01. We checked its per-item
+decisions against the local scorer for every prediction using `program_answer`.
+The organizers' deployed revision is unconfirmed.
+
+The optional `--paid dev` flag sends the first 50 SHA-256-ordered dev IDs
+per FinQA and TAT-DQA (100 calls total) through the existing Bedrock Opus
+reader using question text and three retrieved pages. `--paid full` requests
+23,088 calls. Both incur charges and write local checkpoints. Neither run is
+part of the published results. Review costs and data permissions before use.
 
 ## All-split retrieval
 
@@ -34,7 +66,7 @@ tickers for grouping. ConvFinQA has one split, shares source pages with
 FinQA, and was not used for tuning. No all-split tuning was performed.
 
 These are local retrieval metrics, not the leaderboard's weighted Number
-Match. No generation or upload. Dataset credit: [T2-RAGBench authors](https://aclanthology.org/2026.eacl-long.8/),
+Match. Dataset credit: [T2-RAGBench authors](https://aclanthology.org/2026.eacl-long.8/),
 [G4KMU/t2-ragbench](https://huggingface.co/datasets/G4KMU/t2-ragbench) (CC BY 4.0).
 
 ## FinQA pilot
@@ -67,5 +99,5 @@ Against boosted BM25, graph features recovered 11 top-three hits and lost 5.
 
 This is development selection, not a held-out result. The leaderboard's
 FinQA pool includes this dev split. Disclose that overlap for any full run.
-No answers were generated, no Number Match was measured, and no
+The retrieval pilot did not generate answers. No
 [submission](https://t2ragbench.demo.hcds.uni-hamburg.de/submission.html) was made.

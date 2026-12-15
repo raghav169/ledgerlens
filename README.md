@@ -13,7 +13,9 @@ behind the answer.
 **Cross-document retrieval:** On [T2-RAGBench](t2/README.md), LedgerLens
 found the target page in the top three for **20,839 of 23,088 questions**
 (90.26% recall@3; 79.43% MRR@3). These local retrieval metrics include
-FinQA development queries. They do not measure answer accuracy.
+FinQA development queries. A separate rules-only reader scored
+**17.12% Number Match**; the Opus reader has not been evaluated on T2.
+[Interactive benchmark showcase](t2/showcase.html) (open the downloaded HTML in a browser).
 
 ## Does graph retrieval beat vector RAG on FinQA?
 

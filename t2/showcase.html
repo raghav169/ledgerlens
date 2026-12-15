@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LedgerLens / T2-RAGBench field report</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#ff382b;--ink:#090807;--rule:1px solid var(--ink)}
+body{margin:auto;max-width:1580px;padding:0 4vw;background:var(--paper);color:var(--ink);font:17px/1.42 "Helvetica Neue","Liberation Sans",sans-serif}
+header,footer,.line,figcaption,.choices{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:18px 0}
+header{border-bottom:3px solid}
+.brand{font-size:26px;letter-spacing:-.065em;font-weight:900;display:flex;align-items:center;gap:10px}
+.brand:before{content:"";width:32px;height:26px;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px);transform:skew(-19deg)}
+a{color:inherit;text-underline-offset:4px}
+nav{display:flex;gap:22px}
+nav,small,button,figcaption,footer,.label,th{font:700 12px/1.4 "SFMono-Regular","Liberation Mono",monospace;letter-spacing:.035em;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:49% 48%;gap:3%;align-items:center;padding:3vw 0}
+h1,h2,.score{margin:0;line-height:.94;letter-spacing:-.075em;font-weight:800}
+h1{font-size:min(7.7vw,122px);margin:.28em 0}
+.score{font-size:min(13vw,206px);letter-spacing:-.09em;margin-left:-.05em}
+.score span{font-size:.56em;vertical-align:top;line-height:1.25}
+p{max-width:68ch;margin:1em 0}
+.hero p,.lead{font-size:clamp(19px,1.7vw,27px);letter-spacing:-.035em;line-height:1.24;max-width:38ch}
+figure{margin:0;min-width:0}
+canvas{display:block;width:100%;aspect-ratio:6/5;cursor:crosshair;touch-action:pan-y}
+figcaption{border-top:var(--rule);padding-top:10px}
+label{display:flex;align-items:center;gap:6px}
+input{accent-color:var(--ink);width:clamp(70px,10vw,160px);cursor:pointer}
+button{background:none;color:inherit;border:var(--rule);padding:10px 14px;cursor:pointer;min-height:42px}
+button:hover,button[aria-pressed=true],::selection{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px dashed;outline-offset:3px}
+section{border-top:3px solid;padding:24px 0 clamp(42px,6vw,95px);display:grid;grid-template-columns:27% 70%;gap:3%}
+h2{font-size:clamp(36px,4vw,66px);margin-top:.4em}
+section>div{min-width:0}
+.choices{justify-content:start;gap:5px}
+.bar{display:grid;grid-template-columns:26% 1fr 5em;gap:12px;align-items:center;padding:11px 0;border-bottom:var(--rule);font-weight:bold;font-variant-numeric:tabular-nums}
+.bar b{text-align:right}
+.track{height:19px;background:repeating-linear-gradient(110deg,transparent 0 4px,#09080766 4px 5px);border-right:var(--rule)}
+.track i{display:block;height:100%;background:var(--ink)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:20px 0}
+th,td{text-align:right;padding:12px 4px;border-bottom:var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{width:38%}
+td small{display:block;margin-top:5px;text-transform:none;letter-spacing:0}
+summary{cursor:pointer;font-weight:bold;padding:12px 0;border-top:var(--rule)}
+.slot{border:2px dashed;padding:16px;font-weight:bold}
+footer{border-top:3px solid}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .38s ease-out}}
+@media(max-width:900px){
+ section{display:block}h2{margin:8px 0 24px}figcaption{gap:6px}button{padding:9px}
+}
+@media(max-width:720px){
+ .hero{display:block;padding:30px 0}h1{font-size:14.6vw}.score{font-size:24vw}
+ canvas{max-height:370px;object-fit:contain}nav{gap:12px}
+ .bar{font-size:15px;gap:6px;grid-template-columns:31% 1fr 4em}
+ table,tbody,tr,td{display:block}thead{display:none}tr{border-top:2px solid;padding:10px 0}
+ td,td:first-child{width:100%;padding:5px 0;border:0}td:not(:first-child):before{content:attr(data-label);float:left}
+ td:first-child{font-weight:bold}td small{font-weight:normal}
+}
+</style>
+<header id="top">
+ <div class="brand">LedgerLens</div>
+ <nav><a href="#retrieval">Retrieval</a><a href="#board">2026 board</a><a href="#original">FinQA</a></nav>
+</header>
+<main>
+ <div class="hero">
+  <div>
+   <small>T2-RAGBench / SelfGraph + HydraDB / All splits</small>
+   <h1>Finding the<br>right page.</h1>
+   <div class="score">90.26<span>%</span></div>
+   <p>LedgerLens found the target page in the first three results for <strong>20,839 of 23,088</strong> financial questions.</p>
+   <small>Recall@3 &nbsp; / &nbsp; Includes development data</small>
+   <p><a href="#board">17.12% Number Match</a> with our rules-only reader. Finding the page and answering the question are separate tests.</p>
+  </div>
+  <figure>
+   <canvas width="720" height="600" aria-label="Generative lens sketch. Move the pointer to shift its focus."></canvas>
+   <figcaption><span>SK / Lens</span><label>Dither <input type="range" min="2" max="10" value="4" id="grain"></label><button id="motion">Pause motion</button></figcaption>
+  </figure>
+ </div>
+ <section id="retrieval">
+  <div><small>01 / Local experiment</small><h2>What<br>changed?</h2></div>
+  <div>
+   <div class="choices" id="pools" aria-label="Select retrieval pool" role="group">
+    <button aria-pressed="true">All pools</button><button aria-pressed="false">FinQA</button><button aria-pressed="false">ConvFinQA</button><button aria-pressed="false">TAT-DQA</button>
+   </div>
+   <div aria-live="polite">
+    <p id="sample"></p>
+    <div class="line label"><span>MRR@3 / cumulative boosts</span><span>0 &ndash; 100%</span></div>
+    <div class="bar">BM25<div class="track"><i></i></div><b></b></div>
+    <div class="bar">+ Metadata<div class="track"><i></i></div><b></b></div>
+    <div class="bar">+ Graph features<div class="track"><i></i></div><b></b></div>
+    <p id="hits"></p>
+   </div>
+   <p>Recall counts any exact page ID in the top three. Mean reciprocal rank gives 1, &frac12; or &frac13; credit by position and zero for a miss. The combined result weights each question equally.</p>
+   <p>Only the question text goes into search. Metadata rewards company and year matches. Graph features add row-label and table-year signals from HydraDB issuer-to-page edges. These rules could also run on flat data.</p>
+   <details><summary>Development controls &middot; 883 FinQA questions</summary>
+    <table>
+     <thead><tr><th>Method</th><th>First</th><th>Top three</th><th>MRR@3</th></tr></thead>
+     <tbody>
+      <tr><td>Quantized MiniLM</td><td>243</td><td>438</td><td>37.20%</td></tr>
+      <tr><td>BM25</td><td>625</td><td>816</td><td>80.52%</td></tr>
+      <tr><td>Equal rank fusion</td><td>425</td><td>622</td><td>58.32%</td></tr>
+      <tr><td>Fusion + metadata</td><td>554</td><td>706</td><td>70.52%</td></tr>
+      <tr><td>Fusion + metadata + graph</td><td>568</td><td>729</td><td>72.61%</td></tr>
+      <tr><td>BM25 + graph</td><td>635</td><td>830</td><td>81.84%</td></tr>
+      <tr><td>BM25 + metadata</td><td>705</td><td>845</td><td>86.96%</td></tr>
+      <tr><td>BM25 + metadata + graph</td><td>712</td><td>851</td><td>87.81%</td></tr>
+     </tbody>
+    </table>
+    <p>The boosted BM25 variants came after the first development comparison. Graph features recovered 11 top-three hits and lost five versus metadata alone.</p>
+   </details>
+   <p><strong>Selection and test splits.</strong> FinQA development informed method selection and remains in the full pool. There was no all-split tuning. Test-only MRR@3 was 86.92% on FinQA (1,147) and 69.65% on TAT-DQA (1,144).</p>
+   <p>One duplicate page text across train and test affects four TAT-DQA test questions. Scoring uses exact IDs. ConvFinQA has one split, shares pages with FinQA and was not used for tuning.</p>
+  </div>
+ </section>
+ <section id="board">
+  <div><small>02 / Public reference</small><h2>Page or<br>answer?</h2></div>
+  <div>
+   <p class="lead">MRR@3 measures page position. The official board uses weighted Number Match (NM) for answers.</p>
+   <p>On TAT-DQA our retrieval score was 1.45 points above the stronger of the two entries below. Our rules reader still missed most answers. The comparison is between whole systems, not a controlled test of the generators.</p>
+   <table>
+    <thead><tr><th>Generator / retriever</th><th>FinQA<br>MRR / NM</th><th>ConvFinQA<br>MRR / NM</th><th>TAT-DQA<br>MRR / NM</th><th>Weighted<br>NM</th></tr></thead>
+    <tbody>
+     <tr><td>Claude Sonnet 5.5<small>03 Dec 2026 / BM25 + nomic-ai/modernbert-embed-base<br>Structure-aware hybrid RRF + company/year boost</small></td><td>87.5 / 78.1</td><td>87.9 / 84.4</td><td>69.7 / 73.5</td><td>76.8</td></tr>
+     <tr><td>GPT-5.4<small>13 May 2026 / BM25<br>Metadata-aware BM25</small></td><td>90.3 / 76.1</td><td>84.5 / 80.6</td><td>67.9 / 69.9</td><td>73.7</td></tr>
+     <tr><td>LedgerLens &middot; local<small>Rules only, no LLM / BM25 + metadata + graph features</small></td><td>87.71 / 4.90</td><td>86.75 / 25.25</td><td>71.15 / 23.55</td><td>17.12</td></tr>
+    </tbody>
+   </table>
+   <div class="slot" id="local-nm">3,952 / 23,088 matches. Our rules reader selects a table row, extracts a value or computes a change. It trails both model-based readers. We have not evaluated the Opus reader on T2.</div>
+   <details><summary>What counts as a match?</summary>
+    <p>Numeric matches: FinQA 406 / 8,281, ConvFinQA 873 / 3,458, TAT-DQA 2,673 / 11,349. The public scorer ignores sign and powers of ten, applies a 1% tolerance and treats magnitudes below 0.01 as near zero. Only 2,397 answers (10.38%) matched exactly including sign and scale. All 878 missing or invalid answers count as misses.</p>
+    <p>Separate test splits: FinQA 65 / 1,147 (5.67%), TAT-DQA 263 / 1,144 (22.99%). ConvFinQA has no separate test split.</p>
+   </details>
+   <p>All scores are percentages. The local all-split run includes development questions and was not submitted. These figures do not establish a ranking.</p>
+   <a href="https://t2ragbench.demo.hcds.uni-hamburg.de/">Official T2-RAGBench results &nearr;</a>
+  </div>
+ </section>
+ <section id="original">
+  <div><small>03 / Separate task</small><h2>Original<br>FinQA</h2></div>
+  <div>
+   <p class="lead">With the same evidence budget, the typed graph produced 59 more correct answers than dense retrieval.</p>
+   <strong>Execution accuracy / complete public test / 1,147 questions</strong>
+   <table>
+    <thead><tr><th>Retrieval seed</th><th>Fixed budget</th><th>Expanded review</th><th>Wide consensus</th></tr></thead>
+    <tbody>
+     <tr><td>Dense vector</td><td>67.04%</td><td>71.49%</td><td>77.94%</td></tr>
+     <tr><td>Dense + lexical + year</td><td>68.79%</td><td>72.54%</td><td>77.94%</td></tr>
+     <tr><td>Fusion + table siblings</td><td>70.79%</td><td>72.89%</td><td>77.77%</td></tr>
+     <tr><td>Fusion + typed graph</td><td>72.19%</td><td>74.19%</td><td>78.03%</td></tr>
+    </tbody>
+   </table>
+   <p>Here the reader gets a supplied excerpt rather than searching a page pool. With Claude Opus 4.6 and a limit of 10 items / 1,280 MiniLM tokens, the graph scored 828 versus 769 for dense and 812 for table siblings. This compares retrieval policies, not database engines.</p>
+   <p>Expanded review adds up to five items. Wide consensus adds a second reader and selector. The graph reached <strong>895/1,147</strong> with 67.57% program accuracy. Dense trailed by just one answer, an inconclusive difference. The standalone reader without a retrieved draft scored 877/1,147 (76.46%).</p>
+   <p>Later experiments reused public questions after earlier aggregate scores were known. These are local, unsubmitted FinQA results, not T2 Number Match.</p>
+  </div>
+ </section>
+</main>
+<footer>
+ <a href="https://github.com/raghav169/ledgerlens/tree/main/t2">Methods and reports</a>
+ <a href="https://aclanthology.org/2026.eacl-long.8/">T2-RAGBench authors</a>
+ <a href="https://huggingface.co/datasets/G4KMU/t2-ragbench">Dataset / CC BY 4.0</a>
+ <a href="#top">Top &uarr;</a>
+</footer>
+<script>
+const pools = [
+  {pages:7318, n:23088, scores:[74.62,78.77,79.43], recall:90.26, ranks:[16257,3320,1262]},
+  {pages:2789, n:8281, scores:[80.64,86.61,87.71], recall:95.64, ranks:[6710,902,308]},
+  {pages:1806, n:3458, scores:[80.54,86.19,86.75], recall:94.71, ranks:[2763,396,116]},
+  {pages:2723, n:11349, scores:[68.42,70.79,71.15], recall:84.98, ranks:[6784,2022,838]}
+];
+const fmt = n => n.toLocaleString('en-US');
+const buttons = document.querySelectorAll('#pools button');
+function selectPool(index) {
+  const {pages,n,scores,recall,ranks} = pools[index];
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',i===index));
+  document.querySelector('#sample').textContent = `${fmt(n)} questions across ${fmt(pages)} pages`;
+  document.querySelectorAll('.bar').forEach((bar,i) => {
+    const value = scores[i].toFixed(2)+'%';
+    bar.querySelector('i').style.width = value;
+    bar.querySelector('b').textContent = value;
+  });
+  document.querySelector('#hits').textContent = `Final recall@3: ${recall}% (first: ${fmt(ranks[0])}, second: ${fmt(ranks[1])}, third: ${fmt(ranks[2])}).`;
+}
+buttons.forEach((button,i) => button.onclick = () => selectPool(i));
+selectPool(0);
+for (const table of document.querySelectorAll('table')) {
+  const headings = table.querySelectorAll('th');
+  for (const cell of table.querySelectorAll('td')) {
+    cell.dataset.label = headings[cell.cellIndex].innerHTML.replace(/<br>/g,' ');
+  }
+}
+
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const grain = document.querySelector('#grain');
+const motion = document.querySelector('#motion');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const bayer = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+let phase=0, focusX=0, focusY=0, running=false, frame, last=0;
+function draw() {
+  const step = Number(grain.value);
+  const x = focusX + 23*Math.sin(phase), y = focusY + 14*Math.cos(phase);
+  ctx.clearRect(0,0,720,600);
+  ctx.fillStyle = ctx.strokeStyle = '#090807';
+  // Ordered halftone over a convex lens, with a movable optical axis.
+  for(let j=0;j*step<600;j++) {
+    for(let i=0;i*step<720;i++) {
+      const u=(i*step-360)/255, v=(j*step-300)/255;
+      if(u*u+v*v>1) continue;
+      const r=Math.hypot(u-x/180,v-y/180);
+      const tone=.49+.35*Math.cos(13*r+phase)+.3*v-.18*u;
+      if(tone>(bayer[(j%4)*4+i%4]+.5)/16) ctx.fillRect(i*step,j*step,step,step);
+    }
+  }
+  ctx.lineWidth=1.35;
+  for(let k=0;k<33;k++) {
+    ctx.beginPath();
+    ctx.ellipse(360+x*.38,300+y*.38,328-k*2,64+k*5.7,-.48+k*.012+.12*Math.sin(phase),0,2*Math.PI);
+    ctx.stroke();
+  }
+  for(const a of [16,704]) for(const b of [35,565]){
+    ctx.fillRect(a-9,b,19,2);ctx.fillRect(a,b-9,2,19);
+  }
+}
+function tick(now) {
+  if(now-last>=50){
+    phase+=Math.min(100,now-last)*.00045;
+    last=now;
+    draw();
+  }
+  frame=requestAnimationFrame(tick);
+}
+function animate(on) {
+  running=on;
+  cancelAnimationFrame(frame);
+  motion.textContent=on?'Pause motion':'Play motion';
+  if(on) frame=requestAnimationFrame(tick);
+}
+canvas.onpointermove = e => {
+  focusX=100*(e.offsetX/canvas.clientWidth-.5);
+  focusY=100*(e.offsetY/canvas.clientHeight-.5);
+  if(!running) draw();
+};
+grain.oninput=draw;
+motion.onclick=()=>animate(!running);
+reduce.onchange=()=>animate(!reduce.matches);
+draw();
+animate(!reduce.matches);
+</script>
+</html>

@@ -1,0 +1,81 @@
+{
+  "revision": "adf7fe1541ac37351ce1142544d8e3b43010ed92",
+  "reader": "rules",
+  "mode": "rules",
+  "FinQA": {
+    "dev": {
+      "n": 883,
+      "matches": 45,
+      "nm": 0.05096262740656852,
+      "signed_numeric_equal": 12,
+      "abstained_or_invalid": 36
+    },
+    "test": {
+      "n": 1147,
+      "matches": 65,
+      "nm": 0.05666957279860506,
+      "signed_numeric_equal": 14,
+      "abstained_or_invalid": 58
+    },
+    "train": {
+      "n": 6251,
+      "matches": 296,
+      "nm": 0.04735242361222204,
+      "signed_numeric_equal": 80,
+      "abstained_or_invalid": 312
+    },
+    "overall": {
+      "n": 8281,
+      "matches": 406,
+      "nm": 0.04902789518174133,
+      "signed_numeric_equal": 106,
+      "abstained_or_invalid": 406
+    }
+  },
+  "ConvFinQA": {
+    "all": {
+      "n": 3458,
+      "matches": 873,
+      "nm": 0.2524580682475419,
+      "signed_numeric_equal": 737,
+      "abstained_or_invalid": 329
+    },
+    "overall": {
+      "n": 3458,
+      "matches": 873,
+      "nm": 0.2524580682475419,
+      "signed_numeric_equal": 737,
+      "abstained_or_invalid": 329
+    }
+  },
+  "TAT-DQA": {
+    "dev": {
+      "n": 1142,
+      "matches": 253,
+      "nm": 0.22154115586690018,
+      "signed_numeric_equal": 141,
+      "abstained_or_invalid": 17
+    },
+    "test": {
+      "n": 1144,
+      "matches": 263,
+      "nm": 0.2298951048951049,
+      "signed_numeric_equal": 150,
+      "abstained_or_invalid": 12
+    },
+    "train": {
+      "n": 9063,
+      "matches": 2157,
+      "nm": 0.23800066203243958,
+      "signed_numeric_equal": 1263,
+      "abstained_or_invalid": 114
+    },
+    "overall": {
+      "n": 11349,
+      "matches": 2673,
+      "nm": 0.23552735923869944,
+      "signed_numeric_equal": 1554,
+      "abstained_or_invalid": 143
+    }
+  }
+}
