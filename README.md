@@ -1,21 +1,32 @@
 # LedgerLens: graph RAG for financial question answering
 
-LedgerLens answers numerical questions about a financial report excerpt. It uses
-[SelfGraph](https://github.com/hydra-db/selfgraph) and [HydraDB](https://github.com/hydra-db/hydradb)
-to find related rows, then shows the source of each amount and the arithmetic
-behind the answer.
+LedgerLens answers numerical questions about financial reports and shows its
+work. [SelfGraph](https://github.com/hydra-db/selfgraph) turns each filing
+excerpt into a typed graph of schedules, rows, periods and totals, stored in
+[HydraDB](https://github.com/hydra-db/hydradb). Every answer traces each
+operand to its exact source cell and shows the arithmetic that combines them.
+
+**On the official FinQA test set, graph retrieval beats vector RAG by 5.14
+points: 72.19% vs 67.04% execution accuracy, same text, same Claude Opus 4.6
+reader, same evidence budget**, at $0.0091 per question and 1.08 s median latency.
 
 [Reproduce the results](#quickstart) · [Benchmark protocol](docs/benchmark.md) ·
-[Reader experiments](docs/consensus.md) · [Runbook](docs/release.md) · [Cite LedgerLens](CITATION.cff)
+[Reader experiments](docs/consensus.md) · [Runbook](docs/release.md) ·
+[Interactive showcase](t2/showcase.html) · [Cite LedgerLens](CITATION.cff)
 
 ![Illustrative debt schedule: the graph connects 30 due thereafter to 120 total debt. Dividing the two gives 25%.](assets/evidence.svg)
 
-**Cross-document retrieval:** On [T2-RAGBench](t2/README.md), LedgerLens
-found the target page in the top three for **20,839 of 23,088 questions**
-(90.26% recall@3; 79.43% MRR@3). These local retrieval metrics include
-FinQA development queries. A separate rules-only reader scored
-**17.12% Number Match**; the Opus reader has not been evaluated on T2.
-[Interactive benchmark showcase](t2/showcase.html) (open the downloaded HTML in a browser).
+## How LedgerLens meets the hackathon bar
+
+| Requirement | Evidence |
+|:--|:--|
+| Built on HydraDB, with SelfGraph turning text into the graph | [`ledgerlens/graph.py`](ledgerlens/graph.py) extracts each excerpt with SelfGraph into HydraDB; retrieval walks the live graph |
+| Every answer shows its path and sources | Each operand cites its page, row, column and source digest; Python re-executes the program ([how](#how-does-ledgerlens-trace-a-calculation)) |
+| Public benchmark with real documents, gold answers and an official test split | [FinQA](https://github.com/czyssrs/FinQA) (S&P 500 earnings reports), all **1,147** official test questions, scored by the upstream evaluator |
+| Beats vector RAG on the same text with the same LLM | **72.19% vs 67.04%**; 95% paired interval +3.30 to +7.05 points ([details](#does-graph-retrieval-beat-vector-rag-on-finqa)) |
+| Accuracy, cost and latency per question | Graph: **$0.00906** and **1.08 s / 2.83 s** p50/p95; dense: $0.00940 and 1.07 s / 4.73 s |
+| `make eval` reruns every number | `make eval` reruns retrieval on live HydraDB, replays the recorded reader outputs and rescores every published number at no model cost; `make eval LIVE=1` regenerates them with paid inference ([quickstart](#quickstart)) |
+| How documents connect | Across all **23,088** [T2-RAGBench](t2/README.md) questions and 7,318 report pages, graph features put the right page in the top three for **83 more questions** than metadata-boosted BM25 (90.26% vs 89.90% recall@3) |
 
 ## Does graph retrieval beat vector RAG on FinQA?
 
@@ -133,6 +144,19 @@ against the team's spreadsheet before testing a $149 per seat monthly price.
 This is a pilot proposal, not a claim of customers or validated demand.
 See the [pilot design, alternatives and buying criteria](docs/pilot.md).
 
+**Why they would pay.** Research seats are expensive: AlphaSense typically
+costs about $10,000–20,000 per seat a year
+([Vendr](https://www.vendr.com/marketplace/alphasense),
+[Sacra](https://sacra.com/c/alphasense/)) and a Bloomberg Terminal about
+$32,000 ([NeuGroup](https://connect.neugroup.com/public/blogs/bloomberg-terminals-how-much-more-youll-pay-next-year)).
+Neither shows the exact cells behind a computed ratio. At $149 per seat a
+month, LedgerLens is a low-cost, auditable wedge for teams whose memos must
+survive review.
+
+**First ten customers.** Four credit and distressed-debt funds, three
+equity-research boutiques, two emerging long/short managers and one family
+office, reached through analyst and alumni networks.
+
 ## Scope and ranking
 
 **Is LedgerLens ranked on FinQA?** No. As of 15 December 2026, the
@@ -150,3 +174,10 @@ whether the model chose the right accounting interpretation.
 execution traces and aggregate results. Raw filings, model prose, credentials
 and generated HTML stay outside Git. See the [FinQA dataset and terms](https://github.com/czyssrs/FinQA)
 and [reproduction runbook](docs/release.md).
+
+## Contributing and license
+
+Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+LedgerLens is licensed under the [Apache License 2.0](LICENSE).
+It depends on SelfGraph (Apache-2.0) and runs against HydraDB, which is
+distributed separately under the Elastic License 2.0.
