@@ -1,0 +1,11 @@
+[project]
+name = "ledgerlens"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "selfgraph==0.3.0",
+    "onnxruntime>=1.20",
+    "tokenizers>=0.21",
+    "numpy>=2.1",
+    "boto3>=1.40",
+]

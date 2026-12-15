@@ -1,0 +1,165 @@
+{
+  "public_test_sha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+  "executor_sha256": "845cd131cab843eceff256cf6d392978cc470a7da4a80107beb56027fdca5c13",
+  "model": "us.anthropic.claude-opus-4-6-v1",
+  "prices_per_million": [
+    5.5,
+    27.5
+  ],
+  "budget": "Archived reviewed inputs plus all excerpt rows with period projection; adjudicator sees full excerpt",
+  "board_url": "https://codalab.lisn.upsaclay.fr/competitions/1846/results/2858",
+  "listed_execution_percent": [
+    75.43,
+    70.0,
+    69.83,
+    67.13,
+    65.48,
+    62.6,
+    61.24,
+    60.48,
+    53.52
+  ],
+  "systems": {
+    "dense": {
+      "n": 1147,
+      "accuracy": 0.7794245858761988,
+      "correct": 894,
+      "invalid": 10,
+      "usd_per_question": 0.03639758544027899,
+      "total_ms_p50_p95": [
+        5079.695701002493,
+        17898.090412098103
+      ],
+      "listed_scores_above": 0,
+      "leader_gap_pp": -2.512,
+      "more_correct_to_pass_displayed_leader": 0
+    },
+    "fusion": {
+      "n": 1147,
+      "accuracy": 0.7794245858761988,
+      "correct": 894,
+      "invalid": 10,
+      "usd_per_question": 0.035960587183958156,
+      "total_ms_p50_p95": [
+        4992.74169401906,
+        17147.49472430849
+      ],
+      "listed_scores_above": 0,
+      "leader_gap_pp": -2.512,
+      "more_correct_to_pass_displayed_leader": 0
+    },
+    "siblings": {
+      "n": 1147,
+      "accuracy": 0.7776809067131648,
+      "correct": 892,
+      "invalid": 11,
+      "usd_per_question": 0.03540521185701831,
+      "total_ms_p50_p95": [
+        4809.76941701374,
+        16544.670792312543
+      ],
+      "listed_scores_above": 0,
+      "leader_gap_pp": -2.338,
+      "more_correct_to_pass_displayed_leader": 0
+    },
+    "graph": {
+      "n": 1147,
+      "accuracy": 0.7802964254577158,
+      "correct": 895,
+      "invalid": 11,
+      "usd_per_question": 0.03498387925021796,
+      "total_ms_p50_p95": [
+        4748.146459009149,
+        16013.370327815941
+      ],
+      "listed_scores_above": 0,
+      "leader_gap_pp": -2.6,
+      "more_correct_to_pass_displayed_leader": 0
+    }
+  },
+  "historical_subset_2022_05_11": {
+    "dense": {
+      "correct": 808,
+      "n": 1050,
+      "percent": 76.95238095238095,
+      "listed_scores_above": 0,
+      "leader_gap_pp": -1.522,
+      "more_correct_to_pass_displayed_leader": 0
+    },
+    "fusion": {
+      "correct": 808,
+      "n": 1050,
+      "percent": 76.95238095238095,
+      "listed_scores_above": 0,
+      "leader_gap_pp": -1.522,
+      "more_correct_to_pass_displayed_leader": 0
+    },
+    "siblings": {
+      "correct": 806,
+      "n": 1050,
+      "percent": 76.76190476190476,
+      "listed_scores_above": 0,
+      "leader_gap_pp": -1.332,
+      "more_correct_to_pass_displayed_leader": 0
+    },
+    "graph": {
+      "correct": 810,
+      "n": 1050,
+      "percent": 77.14285714285714,
+      "listed_scores_above": 0,
+      "leader_gap_pp": -1.713,
+      "more_correct_to_pass_displayed_leader": 0
+    }
+  },
+  "graph_vs": {
+    "dense": {
+      "wins": 7,
+      "losses": 6,
+      "delta_pp": 0.08718395815170009,
+      "cluster_ci95_pp": [
+        -0.528169014084507,
+        0.723442485113047
+      ]
+    },
+    "fusion": {
+      "wins": 5,
+      "losses": 4,
+      "delta_pp": 0.08718395815170009,
+      "cluster_ci95_pp": [
+        -0.4306632213608958,
+        0.6119014952676368
+      ]
+    },
+    "siblings": {
+      "wins": 4,
+      "losses": 1,
+      "delta_pp": 0.26155187445510025,
+      "cluster_ci95_pp": [
+        -0.08787346221441125,
+        0.6878761822871883
+      ]
+    },
+    "independent": {
+      "wins": 32,
+      "losses": 14,
+      "delta_pp": 1.5693112467306016,
+      "cluster_ci95_pp": [
+        0.4291845493562232,
+        2.770618915967752
+      ]
+    },
+    "previous": {
+      "wins": 59,
+      "losses": 15,
+      "delta_pp": 3.8360941586748036,
+      "cluster_ci95_pp": [
+        2.239448751076658,
+        5.4916584743865515
+      ]
+    }
+  },
+  "estimated_reader_usd": 163.7311115,
+  "incremental_unique_usd": 21.258314,
+  "unique_requests": 1403,
+  "independent_correct": 877
+}

@@ -1,0 +1,215 @@
+{
+  "first_pass": {
+    "dense": {
+      "n": 883,
+      "all_gold": 747,
+      "recall": 0.8459796149490374,
+      "retrieval_ms_p50_p95": [
+        6.690642985631712,
+        13.863302310346626
+      ],
+      "accuracy": 0.6670441676104191,
+      "correct": 589,
+      "invalid": 57,
+      "usd_per_question": 0.009557473952434881,
+      "total_ms_p50_p95": [
+        1172.5110789993778,
+        6214.4150848966065
+      ]
+    },
+    "fusion": {
+      "n": 883,
+      "all_gold": 767,
+      "recall": 0.8686296715741789,
+      "retrieval_ms_p50_p95": [
+        7.8591330093331635,
+        15.165436493407466
+      ],
+      "accuracy": 0.6828992072480181,
+      "correct": 603,
+      "invalid": 42,
+      "usd_per_question": 0.009329102491506229,
+      "total_ms_p50_p95": [
+        1174.4535269972403,
+        4494.8079536028645
+      ]
+    },
+    "siblings": {
+      "n": 883,
+      "all_gold": 785,
+      "recall": 0.8890147225368064,
+      "retrieval_ms_p50_p95": [
+        7.797754995408468,
+        15.612322601373297
+      ],
+      "accuracy": 0.7021517553793885,
+      "correct": 620,
+      "invalid": 37,
+      "usd_per_question": 0.009122556625141562,
+      "total_ms_p50_p95": [
+        1169.8790920054307,
+        3579.7261612053258
+      ]
+    },
+    "graph": {
+      "n": 883,
+      "all_gold": 786,
+      "recall": 0.8901472253680635,
+      "retrieval_ms_p50_p95": [
+        27.933251010836102,
+        42.451558701577596
+      ],
+      "accuracy": 0.7021517553793885,
+      "correct": 620,
+      "invalid": 35,
+      "usd_per_question": 0.009135431483578708,
+      "total_ms_p50_p95": [
+        1197.367449014564,
+        3653.3377386047478
+      ]
+    }
+  },
+  "fixed": {
+    "actions": {
+      "keep": 772,
+      "abstain": 24,
+      "invalid": 37,
+      "replace": 50
+    },
+    "pilot": {
+      "before": {
+        "n": 120,
+        "correct": 82,
+        "abstentions": 4,
+        "reader_usd": 1.1007149999999999
+      },
+      "after": {
+        "n": 120,
+        "correct": 86,
+        "abstentions": 6,
+        "reader_usd": 2.0819755
+      },
+      "wins": 6,
+      "losses": 2,
+      "delta_pp": 3.3333333333333335,
+      "cluster_ci95_pp": [
+        -0.8620689655172413,
+        7.964601769911504
+      ]
+    },
+    "other": {
+      "before": {
+        "n": 763,
+        "correct": 538,
+        "abstentions": 31,
+        "reader_usd": 6.965871
+      },
+      "after": {
+        "n": 763,
+        "correct": 546,
+        "abstentions": 29,
+        "reader_usd": 13.0026985
+      },
+      "wins": 12,
+      "losses": 4,
+      "delta_pp": 1.0484927916120577,
+      "cluster_ci95_pp": [
+        0.0,
+        2.1333333333333333
+      ]
+    },
+    "all": {
+      "before": {
+        "n": 883,
+        "correct": 620,
+        "abstentions": 35,
+        "reader_usd": 8.066586
+      },
+      "after": {
+        "n": 883,
+        "correct": 632,
+        "abstentions": 35,
+        "reader_usd": 15.084674
+      },
+      "wins": 18,
+      "losses": 6,
+      "delta_pp": 1.3590033975084939,
+      "cluster_ci95_pp": [
+        0.22547279523040514,
+        2.552790109754593
+      ]
+    }
+  },
+  "expanded": {
+    "actions": {
+      "keep": 760,
+      "replace": 63,
+      "invalid": 40,
+      "abstain": 20
+    },
+    "pilot": {
+      "before": {
+        "n": 120,
+        "correct": 82,
+        "abstentions": 4,
+        "reader_usd": 1.1007149999999999
+      },
+      "after": {
+        "n": 120,
+        "correct": 89,
+        "abstentions": 4,
+        "reader_usd": 2.2761915
+      },
+      "wins": 8,
+      "losses": 1,
+      "delta_pp": 5.833333333333333,
+      "cluster_ci95_pp": [
+        1.6,
+        10.743801652892563
+      ]
+    },
+    "other": {
+      "before": {
+        "n": 763,
+        "correct": 538,
+        "abstentions": 31,
+        "reader_usd": 6.965871
+      },
+      "after": {
+        "n": 763,
+        "correct": 559,
+        "abstentions": 31,
+        "reader_usd": 14.202529
+      },
+      "wins": 26,
+      "losses": 5,
+      "delta_pp": 2.7522935779816513,
+      "cluster_ci95_pp": [
+        1.3053980363359443,
+        4.258310348107284
+      ]
+    },
+    "all": {
+      "before": {
+        "n": 883,
+        "correct": 620,
+        "abstentions": 35,
+        "reader_usd": 8.066586
+      },
+      "after": {
+        "n": 883,
+        "correct": 648,
+        "abstentions": 35,
+        "reader_usd": 16.4787205
+      },
+      "wins": 34,
+      "losses": 6,
+      "delta_pp": 3.1710079275198186,
+      "cluster_ci95_pp": [
+        1.7006802721088434,
+        4.734427358483196
+      ]
+    }
+  },
+  "pass": true
+}

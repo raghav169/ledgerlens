@@ -1,0 +1,70 @@
+{
+  "frozen": {
+    "correct": 682,
+    "picks": 43,
+    "losses": 10,
+    "eligible": false,
+    "incomplete": null,
+    "new_request_usd": 0,
+    "vs_frozen": {
+      "wins": 0,
+      "losses": 0,
+      "delta_pp": 0.0,
+      "cluster_ci95_pp": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "cap": {
+    "correct": 684,
+    "picks": 45,
+    "losses": 12,
+    "eligible": false,
+    "incomplete": 0,
+    "new_request_usd": 2.6927395,
+    "vs_frozen": {
+      "wins": 6,
+      "losses": 4,
+      "delta_pp": 0.22650056625141562,
+      "cluster_ci95_pp": [
+        -0.4597965993961544,
+        0.9163802978235968
+      ]
+    }
+  },
+  "rendered": {
+    "correct": 682,
+    "picks": 43,
+    "losses": 12,
+    "eligible": false,
+    "incomplete": 0,
+    "new_request_usd": 2.659998,
+    "vs_frozen": {
+      "wins": 4,
+      "losses": 4,
+      "delta_pp": 0.0,
+      "cluster_ci95_pp": [
+        -0.5847953216374269,
+        0.5834476112062288
+      ]
+    }
+  },
+  "blind": {
+    "correct": 674,
+    "picks": 37,
+    "losses": 10,
+    "eligible": false,
+    "incomplete": 0,
+    "new_request_usd": 2.518131,
+    "vs_frozen": {
+      "wins": 10,
+      "losses": 18,
+      "delta_pp": -0.9060022650056625,
+      "cluster_ci95_pp": [
+        -2.118230784161491,
+        0.23204560327530124
+      ]
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "public_test_sha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+  "executor_sha256": "845cd131cab843eceff256cf6d392978cc470a7da4a80107beb56027fdca5c13",
+  "model": "us.anthropic.claude-opus-4-6-v1",
+  "prices_per_million": [
+    5.5,
+    27.5
+  ],
+  "budget": {
+    "limit": 10,
+    "cap": 1280
+  },
+  "board_url": "https://codalab.lisn.upsaclay.fr/competitions/1846/results/2858",
+  "listed_execution_percent": [
+    75.43,
+    70.0,
+    69.83,
+    67.13,
+    65.48,
+    62.6,
+    61.24,
+    60.48,
+    53.52
+  ],
+  "systems": {
+    "dense": {
+      "n": 1147,
+      "all_gold": 924,
+      "recall": 0.8055797733217088,
+      "retrieval_ms_p50_p95": [
+        6.821713002864271,
+        15.563164197374137
+      ],
+      "accuracy": 0.6704446381865736,
+      "correct": 769,
+      "invalid": 71,
+      "usd_per_question": 0.009401926329555362,
+      "total_ms_p50_p95": [
+        1068.5306800005492,
+        4734.211199590937
+      ],
+      "listed_scores_above": 4,
+      "leader_gap_pp": 8.386,
+      "more_correct_to_pass_displayed_leader": 97
+    },
+    "fusion": {
+      "n": 1147,
+      "all_gold": 960,
+      "recall": 0.8369659982563208,
+      "retrieval_ms_p50_p95": [
+        8.02639900939539,
+        15.695687901461506
+      ],
+      "accuracy": 0.6878814298169137,
+      "correct": 789,
+      "invalid": 58,
+      "usd_per_question": 0.009322634263295554,
+      "total_ms_p50_p95": [
+        1059.302919995389,
+        3644.8212334042187
+      ],
+      "listed_scores_above": 3,
+      "leader_gap_pp": 6.642,
+      "more_correct_to_pass_displayed_leader": 77
+    },
+    "siblings": {
+      "n": 1147,
+      "all_gold": 980,
+      "recall": 0.8544027898866609,
+      "retrieval_ms_p50_p95": [
+        7.97431699174922,
+        15.68007449532161
+      ],
+      "accuracy": 0.7079337401918047,
+      "correct": 812,
+      "invalid": 47,
+      "usd_per_question": 0.009156435483870969,
+      "total_ms_p50_p95": [
+        1061.0373479867121,
+        3215.8615423017213
+      ],
+      "listed_scores_above": 1,
+      "leader_gap_pp": 4.637,
+      "more_correct_to_pass_displayed_leader": 54
+    },
+    "graph": {
+      "n": 1147,
+      "all_gold": 992,
+      "recall": 0.8648648648648649,
+      "retrieval_ms_p50_p95": [
+        28.73321399965789,
+        52.54485280165686
+      ],
+      "accuracy": 0.7218831734960767,
+      "correct": 828,
+      "invalid": 41,
+      "usd_per_question": 0.009056136006974717,
+      "total_ms_p50_p95": [
+        1081.1418590019457,
+        2834.4681402872147
+      ],
+      "listed_scores_above": 1,
+      "leader_gap_pp": 3.242,
+      "more_correct_to_pass_displayed_leader": 38
+    }
+  },
+  "historical_subset_2022_05_11": {
+    "dense": {
+      "correct": 704,
+      "n": 1050,
+      "percent": 67.04761904761905,
+      "listed_scores_above": 4,
+      "leader_gap_pp": 8.382,
+      "more_correct_to_pass_displayed_leader": 89
+    },
+    "fusion": {
+      "correct": 716,
+      "n": 1050,
+      "percent": 68.19047619047619,
+      "listed_scores_above": 3,
+      "leader_gap_pp": 7.24,
+      "more_correct_to_pass_displayed_leader": 77
+    },
+    "siblings": {
+      "correct": 736,
+      "n": 1050,
+      "percent": 70.0952380952381,
+      "listed_scores_above": 1,
+      "leader_gap_pp": 5.335,
+      "more_correct_to_pass_displayed_leader": 57
+    },
+    "graph": {
+      "correct": 752,
+      "n": 1050,
+      "percent": 71.61904761904762,
+      "listed_scores_above": 1,
+      "leader_gap_pp": 3.811,
+      "more_correct_to_pass_displayed_leader": 41
+    }
+  },
+  "graph_vs": {
+    "dense": {
+      "wins": 73,
+      "losses": 14,
+      "delta_pp": 5.143853530950305,
+      "cluster_ci95_pp": [
+        3.3002870599559957,
+        7.048613539068749
+      ]
+    },
+    "fusion": {
+      "wins": 43,
+      "losses": 4,
+      "delta_pp": 3.4001743679163035,
+      "cluster_ci95_pp": [
+        2.0850981030987548,
+        4.831783732719103
+      ]
+    },
+    "siblings": {
+      "wins": 16,
+      "losses": 0,
+      "delta_pp": 1.3949433304272014,
+      "cluster_ci95_pp": [
+        0.6944143558636626,
+        2.2028022411941035
+      ]
+    }
+  },
+  "estimated_reader_usd": 42.3668905
+}

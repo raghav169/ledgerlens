@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LedgerLens | Evidence review</title>
+<style>
+:root{--ink:#162b26;--accent:#126448;--paper:#faf9f4;--line:#ccd4ca;--soft:#e2eddf;--mono:'IBM Plex Mono','Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:linear-gradient(115deg,#f1f4ea,transparent 43%),var(--paper);font:16px/1.5 'Source Sans 3','Gill Sans',sans-serif;min-height:100vh}
+main,header{width:min(1160px,92%);margin:auto}
+header,.tools,.strip,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;border-bottom:2px solid;padding:22px 0}
+strong{font:600 30px Georgia,serif;letter-spacing:-1.5px}
+small,label,nav,footer{font:12px/1.6 var(--mono);letter-spacing:.055em;text-transform:uppercase}
+.tools{padding:20px 0;border-bottom:1px solid var(--line)}
+input,button,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);padding:10px 14px;max-width:100%;border-radius:3px}
+input{flex:1;min-width:200px}button,select{cursor:pointer}
+button:disabled{opacity:.35;cursor:default}button:hover:not(:disabled),button[aria-pressed=true]{background:var(--ink);color:white}
+nav{margin-top:28px;color:var(--accent)}
+h1{font:normal clamp(26px,3.4vw,44px)/1.13 Georgia,serif;max-width:980px;letter-spacing:-.025em;margin:16px 0 28px;text-wrap:balance}
+h1:first-letter{text-transform:uppercase}
+h2{font:normal 24px Georgia,serif;margin:0 0 18px}
+.strip{border-bottom:1px solid var(--line);padding-bottom:18px;gap:7px}
+.split{display:grid;grid-template-columns:40% 1fr;gap:5%;padding:32px 0}
+.split>*{min-width:0}
+.number{font:clamp(35px,4.5vw,64px) Georgia,serif;letter-spacing:-.04em;overflow-wrap:anywhere;margin:8px 0;color:var(--accent)}
+.flag{display:inline-block;background:var(--soft);padding:4px 9px}
+.wrong{background:#f7dfc6;color:#723310}
+.meta{margin:18px 0 28px;font:14px/2 var(--mono)}
+.formula{padding:13px 0;border-top:1px solid var(--line);font:16px/1.55 var(--mono);overflow-wrap:anywhere}
+article{padding:17px 20px;border-left:3px solid var(--accent);background:#fff;margin-bottom:14px;box-shadow:0 3px 10px #16312308;overflow-wrap:anywhere}
+article p{margin:8px 0;font:16px/1.7 Georgia,serif}
+mark{background:#ffeb91;padding:2px 0;font-weight:bold}
+details{margin-top:10px;font:13px/1.7 var(--mono);overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--accent)}
+footer{border-top:1px solid var(--line);padding:18px 0;color:#4f6159}
+@media(max-width:720px){.split{display:block}.split>div+div{margin-top:32px}.tools{gap:8px}input{flex-basis:100%}.strip button{flex:1;font-size:14px}}
+</style>
+<header><strong>LedgerLens</strong><small>FinQA / __SPLIT__ &nbsp; &bull; &nbsp; Recorded answers</small></header>
+<main>
+<div class="tools">
+<input type="search" id="search" placeholder="Find a filing, year or question" aria-label="Search cases">
+<select id="filter" aria-label="Filter questions">
+<option value="all">All questions</option><option value="win">Graph wins vs dense</option>
+<option value="loss">Graph losses vs dense</option><option value="miss">Graph incorrect</option>
+</select>
+<button id="prev" aria-label="Previous question">&larr;</button><small id="count"></small>
+<button id="next" aria-label="Next question">&rarr;</button>
+</div>
+<section id="case" aria-live="polite">
+<nav id="page"></nav><h1 id="question"></h1>
+<div class="strip" id="methods"></div>
+<div class="split">
+<div><small>Execution result</small><div class="number" id="answer"></div>
+<small class="flag" id="status"></small><div class="meta" id="meta"></div>
+<h2>Calculation</h2><div id="steps"></div></div>
+<div><h2>Source evidence</h2><div id="citations"></div>
+<details><summary>All retrieved passages</summary><div id="evidence"></div></details></div>
+</div></section>
+<footer>SelfGraph + HydraDB &nbsp; / &nbsp; Source matches confirm numbers, not their interpretation. Costs are estimated reader charges.</footer>
+</main>
+<script type="application/json" id="records">__CASES__</script>
+<script>
+const el=id=>document.getElementById(id);
+const records=JSON.parse(el('records').textContent);
+const methods={graph:'Graph',dense:'Dense',fusion:'Fusion',siblings:'Table siblings'};
+const operators={divide:'\u00f7',multiply:'\u00d7',add:'+',subtract:'\u2212',greater:'>',exp:'^'};
+let current=0,method='graph',matches=records;
+function add(parent,tag,text){
+  const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+}
+function update(){
+  const query=el('search').value.toLowerCase(),filter=el('filter').value;
+  matches=records.filter(c=>{
+    const g=c.runs.graph.answer===c.gold,d=c.runs.dense.answer===c.gold;
+    return (c.id+' '+c.question).toLowerCase().includes(query)
+      && ({all:true,win:g&&!d,loss:!g&&d,miss:!g})[filter];
+  });
+  current=0;render();
+}
+function render(){
+  el('prev').disabled=current===0;
+  el('next').disabled=current>=matches.length-1;
+  el('count').textContent=matches.length?`${current+1} / ${matches.length}`:'No matches';
+  el('case').hidden=!matches.length;
+  if(!matches.length)return;
+  const c=matches[current],r=c.runs[method];
+  el('page').textContent=c.id;
+  el('question').textContent=c.question;
+  for(const id of ['methods','citations','steps','evidence'])el(id).replaceChildren();
+  for(const [key,label] of Object.entries(methods)){
+    if(!c.runs[key]) continue;
+    const button=add(el('methods'),'button',label);
+    button.setAttribute('aria-pressed',key===method);
+    button.onclick=()=>{method=key;render()};
+  }
+  el('answer').textContent=r.answer??'No answer';
+  const correct=r.answer===c.gold;
+  el('status').textContent=correct?'Matches gold':'Review required';
+  el('status').classList.toggle('wrong',!correct);
+  el('meta').textContent=`Gold: ${c.gold}  /  ${r.ms} ms  /  $${r.usd.toFixed(5)}`;
+  if(r.error)add(el('steps'),'p',r.error);
+  r.steps.forEach(([a,op,b],i)=>{
+    add(el('steps'),'div',`${i+1}.  ${a} ${operators[op]} ${b}`).className='formula';
+  });
+  if(!r.sources.length)add(el('citations'),'p','No verified operands. Inspect the retrieved passages below.');
+  for(const s of r.sources){
+    const article=add(el('citations'),'article','');
+    add(article,'small',s.path.filter(p=>!p.startsWith('relation:')).slice(1).join(' / '));
+    const line=Array.from(r.lines[s.source]),[start,end]=s.spans[0];
+    const p=add(article,'p',line.slice(0,start).join(''));
+    add(p,'mark',line.slice(start,end).join(''));p.append(line.slice(end).join(''));
+    const info=add(article,'details','');add(info,'summary','Source path and SHA-256');
+    add(info,'div',s.path.join(' / '));add(info,'div',s.digest);
+  }
+  for(const [key,line] of Object.entries(r.lines))add(el('evidence'),'p',`${key} / ${line}`);
+}
+el('search').oninput=update;el('filter').onchange=update;
+el('prev').onclick=()=>{current--;render()};el('next').onclick=()=>{current++;render()};
+render();
+</script>
+</html>

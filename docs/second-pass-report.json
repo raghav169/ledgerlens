@@ -1,0 +1,243 @@
+{
+  "public_test_sha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+  "executor_sha256": "845cd131cab843eceff256cf6d392978cc470a7da4a80107beb56027fdca5c13",
+  "model": "us.anthropic.claude-opus-4-6-v1",
+  "prices_per_million": [
+    5.5,
+    27.5
+  ],
+  "budget": {
+    "primary": {
+      "limit": 10,
+      "cap": 1280
+    },
+    "auxiliary": {
+      "limit": 5,
+      "cap": 640
+    }
+  },
+  "board_url": "https://codalab.lisn.upsaclay.fr/competitions/1846/results/2858",
+  "listed_execution_percent": [
+    75.43,
+    70.0,
+    69.83,
+    67.13,
+    65.48,
+    62.6,
+    61.24,
+    60.48,
+    53.52
+  ],
+  "systems": {
+    "dense": {
+      "n": 1147,
+      "all_gold": 1013,
+      "recall": 0.8831734960767219,
+      "retrieval_ms_p50_p95": [
+        6.821713002864271,
+        15.563164197374137
+      ],
+      "accuracy": 0.7149084568439407,
+      "correct": 820,
+      "invalid": 60,
+      "usd_per_question": 0.01919331691368788,
+      "total_ms_p50_p95": [
+        2962.908742018044,
+        9226.720182895951
+      ],
+      "listed_scores_above": 1,
+      "leader_gap_pp": 3.939,
+      "more_correct_to_pass_displayed_leader": 46
+    },
+    "fusion": {
+      "n": 1147,
+      "all_gold": 1014,
+      "recall": 0.8840453356582388,
+      "retrieval_ms_p50_p95": [
+        8.02639900939539,
+        15.695687901461506
+      ],
+      "accuracy": 0.7253705318221447,
+      "correct": 832,
+      "invalid": 57,
+      "usd_per_question": 0.01904814472537053,
+      "total_ms_p50_p95": [
+        2838.6760970170144,
+        9074.206791009057
+      ],
+      "listed_scores_above": 1,
+      "leader_gap_pp": 2.893,
+      "more_correct_to_pass_displayed_leader": 34
+    },
+    "siblings": {
+      "n": 1147,
+      "all_gold": 1024,
+      "recall": 0.8927637314734089,
+      "retrieval_ms_p50_p95": [
+        7.97431699174922,
+        15.68007449532161
+      ],
+      "accuracy": 0.7288578901482128,
+      "correct": 836,
+      "invalid": 50,
+      "usd_per_question": 0.018674221447253708,
+      "total_ms_p50_p95": [
+        2445.977016002871,
+        8408.440053691449
+      ],
+      "listed_scores_above": 1,
+      "leader_gap_pp": 2.544,
+      "more_correct_to_pass_displayed_leader": 30
+    },
+    "graph": {
+      "n": 1147,
+      "all_gold": 1037,
+      "recall": 0.9040976460331299,
+      "retrieval_ms_p50_p95": [
+        28.73321399965789,
+        52.54485280165686
+      ],
+      "accuracy": 0.7419354838709677,
+      "correct": 851,
+      "invalid": 42,
+      "usd_per_question": 0.018466242807323452,
+      "total_ms_p50_p95": [
+        2328.373387004831,
+        8204.599571913423
+      ],
+      "listed_scores_above": 1,
+      "leader_gap_pp": 1.236,
+      "more_correct_to_pass_displayed_leader": 15
+    }
+  },
+  "historical_subset_2022_05_11": {
+    "dense": {
+      "correct": 741,
+      "n": 1050,
+      "percent": 70.57142857142857,
+      "listed_scores_above": 1,
+      "leader_gap_pp": 4.859,
+      "more_correct_to_pass_displayed_leader": 52
+    },
+    "fusion": {
+      "correct": 753,
+      "n": 1050,
+      "percent": 71.71428571428571,
+      "listed_scores_above": 1,
+      "leader_gap_pp": 3.716,
+      "more_correct_to_pass_displayed_leader": 40
+    },
+    "siblings": {
+      "correct": 755,
+      "n": 1050,
+      "percent": 71.9047619047619,
+      "listed_scores_above": 1,
+      "leader_gap_pp": 3.525,
+      "more_correct_to_pass_displayed_leader": 38
+    },
+    "graph": {
+      "correct": 771,
+      "n": 1050,
+      "percent": 73.42857142857143,
+      "listed_scores_above": 1,
+      "leader_gap_pp": 2.001,
+      "more_correct_to_pass_displayed_leader": 22
+    }
+  },
+  "graph_vs": {
+    "dense": {
+      "wins": 47,
+      "losses": 16,
+      "delta_pp": 2.7027027027027026,
+      "cluster_ci95_pp": [
+        1.2356303052095932,
+        4.285959744722628
+      ]
+    },
+    "fusion": {
+      "wins": 28,
+      "losses": 9,
+      "delta_pp": 1.6564952048823016,
+      "cluster_ci95_pp": [
+        0.5150104167433506,
+        2.9204186491295445
+      ]
+    },
+    "siblings": {
+      "wins": 16,
+      "losses": 1,
+      "delta_pp": 1.3077593722755012,
+      "cluster_ci95_pp": [
+        0.6076388888888888,
+        2.1368092691622094
+      ]
+    }
+  },
+  "estimated_reader_usd": 86.463069,
+  "unique_review_requests": 2416,
+  "estimated_unique_review_usd": 23.402786,
+  "review_vs_original": {
+    "dense": {
+      "wins": 61,
+      "losses": 10,
+      "delta_pp": 4.446381865736704,
+      "cluster_ci95_pp": [
+        2.9228911940439337,
+        6.003481256155213
+      ]
+    },
+    "fusion": {
+      "wins": 51,
+      "losses": 8,
+      "delta_pp": 3.748910200523104,
+      "cluster_ci95_pp": [
+        2.3028456081952795,
+        5.286833552490463
+      ]
+    },
+    "siblings": {
+      "wins": 33,
+      "losses": 9,
+      "delta_pp": 2.092414995640802,
+      "cluster_ci95_pp": [
+        0.8756375899597489,
+        3.4393809114359417
+      ]
+    },
+    "graph": {
+      "wins": 31,
+      "losses": 8,
+      "delta_pp": 2.005231037489102,
+      "cluster_ci95_pp": [
+        0.8057116157353504,
+        3.3072236727589206
+      ]
+    }
+  },
+  "actions": {
+    "dense": {
+      "keep": 950,
+      "replace": 109,
+      "abstain": 49,
+      "invalid": 39
+    },
+    "fusion": {
+      "keep": 982,
+      "replace": 83,
+      "abstain": 45,
+      "invalid": 37
+    },
+    "siblings": {
+      "keep": 1012,
+      "abstain": 41,
+      "replace": 62,
+      "invalid": 32
+    },
+    "graph": {
+      "keep": 1023,
+      "abstain": 38,
+      "replace": 60,
+      "invalid": 26
+    }
+  }
+}

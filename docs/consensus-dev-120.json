@@ -1,0 +1,32 @@
+{
+  "pilot": {
+    "n": 120,
+    "original": 89,
+    "candidate": 82,
+    "chosen": 86,
+    "adjudications": 15,
+    "incremental_usd": 1.4021535,
+    "wins": 0,
+    "losses": 3,
+    "delta_pp": -2.5,
+    "cluster_ci95_pp": [
+      -5.737704918032787,
+      0.0
+    ]
+  },
+  "all": {
+    "n": 120,
+    "original": 89,
+    "candidate": 82,
+    "chosen": 86,
+    "adjudications": 15,
+    "incremental_usd": 1.4021535,
+    "wins": 0,
+    "losses": 3,
+    "delta_pp": -2.5,
+    "cluster_ci95_pp": [
+      -5.737704918032787,
+      0.0
+    ]
+  }
+}

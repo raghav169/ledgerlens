@@ -1,0 +1,27 @@
+services:
+  hydra:
+    image: ghcr.io/hydra-db/hydradb:0.5.0
+    user: "${LOCAL_UID}:${LOCAL_GID}"
+    group_add: ["10001"]
+    tmpfs:
+      - /var/cache/slatedb:mode=1777
+      - /tmp/graph:mode=1777
+    ports:
+      - "127.0.0.1:${BOLT_PORT:-17687}:7687"
+      - "127.0.0.1:${HEALTH_PORT:-19090}:9090"
+    volumes:
+      - ./.local/db:/data
+      - ./.local/token:/ledger-token:ro
+    environment:
+      CLOUD_PROVIDER: local
+      LOCAL_PATH: /data
+      GRAPH_NAMESPACE: default
+      GRAPH_ID: default
+      GRAPH_CELL_ID: cell-0
+      GRAPH_CELLS: cell-0
+      GRAPH_NODE_ID: node-0
+      GRAPH_ADVERTISED_BOLT_ADDR: 127.0.0.1:${BOLT_PORT:-17687}
+      GRAPH_BOLT_NODE_ADDRESSES: node-0=127.0.0.1:${BOLT_PORT:-17687}
+      GRAPH_AUTH_TOKEN_FILE: /ledger-token
+      GRAPH_ALLOW_PLAINTEXT: "true"
+      GRAPH_USAGE_REPORT_ENABLED: "false"

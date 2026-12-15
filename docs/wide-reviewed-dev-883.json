@@ -1,0 +1,47 @@
+{
+  "pilot": {
+    "n": 120,
+    "original": 89,
+    "candidate": 88,
+    "chosen": 91,
+    "adjudications": 17,
+    "incremental_usd": 2.0364245,
+    "wins": 3,
+    "losses": 1,
+    "delta_pp": 1.6666666666666667,
+    "cluster_ci95_pp": [
+      -1.6,
+      5.042016806722689
+    ]
+  },
+  "other": {
+    "n": 763,
+    "original": 559,
+    "candidate": 583,
+    "chosen": 591,
+    "adjudications": 105,
+    "incremental_usd": 12.9853735,
+    "wins": 41,
+    "losses": 9,
+    "delta_pp": 4.193971166448231,
+    "cluster_ci95_pp": [
+      2.236842105263158,
+      6.275192719270582
+    ]
+  },
+  "all": {
+    "n": 883,
+    "original": 648,
+    "candidate": 671,
+    "chosen": 682,
+    "adjudications": 122,
+    "incremental_usd": 15.021798,
+    "wins": 44,
+    "losses": 10,
+    "delta_pp": 3.8505096262740657,
+    "cluster_ci95_pp": [
+      2.150446509932568,
+      5.639925977094703
+    ]
+  }
+}
