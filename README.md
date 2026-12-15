@@ -10,6 +10,11 @@ behind the answer.
 
 ![Illustrative debt schedule: the graph connects 30 due thereafter to 120 total debt. Dividing the two gives 25%.](assets/evidence.svg)
 
+**Cross-document retrieval:** On [T2-RAGBench](t2/README.md), LedgerLens
+found the target page in the top three for **20,839 of 23,088 questions**
+(90.26% recall@3; 79.43% MRR@3). These local retrieval metrics include
+FinQA development queries. They do not measure answer accuracy.
+
 ## Does graph retrieval beat vector RAG on FinQA?
 
 **Yes, by 59 correct answers under the same evidence budget.** On the
