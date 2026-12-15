@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 386" width="1080" height="386" role="img" aria-labelledby="title desc">
+  <title id="title">LedgerLens: from debt schedule to calculation</title>
+  <desc id="desc">Illustrative example. A schedule connects a thereafter balance of 30 to a total of 120. The fraction due thereafter is 25 percent.</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#30534f"/></pattern>
+    <linearGradient id="ink"><stop stop-color="#0b2225"/><stop offset="1" stop-color="#103a37"/></linearGradient>
+  </defs>
+  <rect width="1080" height="386" rx="20" fill="url(#ink)"/>
+  <rect width="1080" height="386" rx="20" fill="url(#dots)" opacity=".65"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f5f6e9">
+    <g transform="translate(42 36)" fill="none" stroke="#8ceac6" stroke-width="4">
+      <rect width="37" height="43" rx="5"/><path d="M8 12h20M8 21h11M8 30h7"/>
+      <circle cx="31" cy="31" r="9" fill="#0b2225"/><path d="m38 38 9 9"/>
+    </g>
+    <text x="106" y="73" font-size="41" font-weight="bold" letter-spacing="-1.5">LedgerLens</text>
+    <text x="1036" y="62" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#9cdfc9" letter-spacing="2">SELFGRAPH + HYDRADB</text>
+    <path d="M42 103H1038" stroke="#41645c"/>
+    <text x="42" y="149" font-size="26">What share of debt is due after year five?</text>
+    <g fill="none" stroke="#82dabc" stroke-width="2.5">
+      <path d="M236 249H277Q295 249 295 231V216Q295 198 313 198H459M295 249V282Q295 300 313 300H459"/>
+      <path d="M696 198H738Q756 198 756 216V282Q756 300 738 300H696M756 249H804"/>
+    </g>
+    <g fill="#10312f" stroke="#4b796b" stroke-width="1.5">
+      <rect x="42" y="209" width="194" height="80" rx="10"/>
+      <rect x="459" y="170" width="237" height="56" rx="10"/>
+      <rect x="459" y="272" width="237" height="56" rx="10"/>
+    </g>
+    <g fill="#9befc9"><circle cx="295" cy="249" r="6"/><circle cx="756" cy="249" r="6"/><path d="m804 249-12-7v14z"/></g>
+    <g font-size="20">
+      <text x="62" y="243">Debt maturity</text><text x="62" y="268">schedule</text>
+      <text x="477" y="205">Thereafter</text><text x="477" y="307">Total debt</text>
+    </g>
+    <g font-family="DejaVu Sans Mono, monospace" fill="#a2dfcb" font-size="15">
+      <text x="335" y="186">HAS_TAIL</text><text x="330" y="288">HAS_TOTAL</text>
+      <text x="677" y="206" text-anchor="end" font-size="23">30</text><text x="677" y="308" text-anchor="end" font-size="23">120</text>
+    </g>
+    <rect x="805" y="170" width="233" height="158" rx="12" fill="#d7f9a5"/>
+    <g text-anchor="middle" fill="#112e27">
+      <text x="922" y="212" font-size="22" font-family="DejaVu Sans Mono, monospace">30 / 120</text>
+      <text x="922" y="289" font-size="66" font-weight="bold" letter-spacing="-3">25%</text>
+    </g>
+    <text x="42" y="361" font-size="15" fill="#b6cec6">Illustrative figures, same units. The executor returns 0.25; the percentage is for display.</text>
+  </g>
+</svg>

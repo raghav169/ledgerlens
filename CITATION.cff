@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use LedgerLens, cite this software and the original FinQA dataset."
+title: "LedgerLens: Auditable financial question answering with SelfGraph and HydraDB"
+type: software
+authors:
+  - name: "LedgerLens contributors"
+repository-code: "https://github.com/raghav169/ledgerlens"
+abstract: >-
+  LedgerLens compares graph retrieval, vector retrieval, hybrid fusion and
+  table expansion on FinQA. It links financial calculations to source spans
+  and replays executable programs with the upstream evaluator.
+keywords:
+  - financial question answering
+  - FinQA
+  - graph retrieval
+  - numerical reasoning
+  - SelfGraph
+  - HydraDB
+references:
+  - type: conference-paper
+    title: "FinQA: A Dataset of Numerical Reasoning over Financial Data"
+    authors:
+      - family-names: Chen
+        given-names: Zhiyu
+      - family-names: Chen
+        given-names: Wenhu
+      - family-names: Smiley
+        given-names: Charese
+      - family-names: Shah
+        given-names: Sameena
+      - family-names: Borova
+        given-names: Iana
+      - family-names: Langdon
+        given-names: Dylan
+      - family-names: Moussa
+        given-names: Reema
+      - family-names: Beane
+        given-names: Matt
+      - family-names: Huang
+        given-names: Ting-Hao
+      - family-names: Routledge
+        given-names: Bryan
+      - family-names: Wang
+        given-names: William Yang
+    year: 2021
+    doi: "10.18653/v1/2021.emnlp-main.300"

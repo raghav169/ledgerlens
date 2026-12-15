@@ -1,226 +1,128 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# LedgerLens: graph RAG for financial question answering
 
-# LedgerLens
+LedgerLens answers numerical questions about a financial report excerpt. It uses
+[SelfGraph](https://github.com/hydra-db/selfgraph) and [HydraDB](https://github.com/hydra-db/hydradb)
+to find related rows, then shows the source of each amount and the arithmetic
+behind the answer.
 
-**Every number has a source. Every calculation has a proof.**
+[Reproduce the results](#quickstart) · [Benchmark protocol](docs/benchmark.md) ·
+[Reader experiments](docs/consensus.md) · [Runbook](docs/release.md) · [Cite LedgerLens](CITATION.cff)
 
-Financial evidence retrieval for analysts reviewing a supplied report excerpt.
-SelfGraph extracts schedules, totals, tail periods and numeric disclosures from
-FinQA source text. HydraDB serves the filing and schedule traversals at query
-time. The shared reader proposes arithmetic; Python checks its operands against
-the selected source revision and executes a bounded list of operations.
+![Illustrative debt schedule: the graph connects 30 due thereafter to 120 total debt. Dividing the two gives 25%.](assets/evidence.svg)
 
-## Try the submission
+## Does graph retrieval beat vector RAG on FinQA?
 
-On a Linux EC2 instance with `uv` and Make, from the repository root:
+**Yes, by 59 correct answers under the same evidence budget.** On the
+[FinQA public test](https://github.com/czyssrs/FinQA/tree/0f16e2867befa6840783e58be38c9efb9229d742),
+the graph answered **828 of 1,147** questions correctly versus **769** for dense
+retrieval. Both used the same source excerpts, MiniLM embeddings, Claude Opus 4.6
+reader, prompt, execution rules and limit of 10 items / 1,280 MiniLM tokens.
+
+| Retrieval | Execution accuracy | Complete evidence | USD / question | p50 / p95 seconds |
+|:--|--:|--:|--:|--:|
+| Dense vector | 67.04% | 80.56% | $0.00940 | 1.07 / 4.73 |
+| Dense + lexical + year | 68.79% | 83.70% | $0.00932 | 1.06 / 3.64 |
+| Fusion + table siblings | 70.79% | 85.44% | $0.00916 | 1.06 / 3.22 |
+| **Fusion + typed graph** | **72.19%** | **86.49%** | **$0.00906** | **1.08 / 2.83** |
+
+The graph gained **5.14 percentage points** over dense retrieval (95% paired
+interval: +3.30 to +7.05). Against the stronger table-sibling baseline it gained
+**1.39 points** (+0.69 to +2.20). These comparisons measure the retrieval
+policies, not the database engine in isolation. Median retrieval itself took
+28.7 ms for graph versus 6.8 ms for dense.
+
+Complete evidence means the selected rows include every annotated support item.
+Costs are estimated Bedrock reader charges. Times sum retrieval and reader
+service time, excluding indexing and queueing. [Source: fixed-budget report](docs/test-report.json)
+
+## What is LedgerLens's best FinQA score?
+
+**78.03% execution accuracy (895 / 1,147)** and **67.57% program accuracy**
+with the wider consensus reader. The upstream evaluator checks numerical
+answers and equivalent programs separately. We count abstentions as incorrect.
+
+| Retrieval seed | Fixed budget | Expanded review | Wide consensus |
+|:--|--:|--:|--:|
+| Dense | 769 · 67.04% | 820 · 71.49% | 894 · 77.94% |
+| Fusion | 789 · 68.79% | 832 · 72.54% | 894 · 77.94% |
+| Table siblings | 812 · 70.79% | 836 · 72.89% | 892 · 77.77% |
+| **Typed graph** | **828 · 72.19%** | **851 · 74.19%** | **895 · 78.03%** |
+
+Expanded review adds up to five more evidence items. Consensus also asks
+a second reader to solve the question from a wider view of the excerpt.
+If the two results differ, a selector can switch by citing an operand in the
+alternative calculation. The graph consensus path cost about **$0.035 per
+question** and took **4.75 s median**.
+
+![Graph minus dense accuracy: +5.14 points with fixed context, +2.70 after review, +0.09 with wide consensus. The last confidence interval crosses zero.](assets/benchmark.svg)
+
+In consensus, the graph won seven questions and lost six against dense.
+That one-answer difference is inconclusive. **Use the first column to evaluate
+retrieval, and the last to evaluate the complete system.** The later experiments
+reused the same public questions after earlier aggregate scores were known.
+
+[Review results](docs/second-pass-report.json) · [Consensus results](docs/consensus-report.json) ·
+[All costs, latencies and controls](docs/benchmark.md)
+
+## Quickstart
+
+On Linux **AWS EC2**, install Git, Make and [uv](https://docs.astral.sh/uv/).
+The first run downloads pinned public data and the FinQA evaluator.
+These commands do not require model credentials or paid inference.
 
 ```sh
+git clone https://github.com/raghav169/ledgerlens.git
+cd ledgerlens
 make test
-make benchmark        # replay all four methods at all three stages; no Bedrock
-make demo-consensus   # open .local/review-test-consensus.html locally
+make benchmark
+make demo-consensus
 ```
 
-The first replay downloads pinned data and scoring code. No AWS model access
-or live database is needed for replay. For a fresh retrieval run, install Docker
-Compose v2, curl and OpenSSL and run `make rerank`. This starts HydraDB and
-checks the ordered evidence hashes of all 4,588 retrievals against the archive.
-See [operations and submission](docs/release.md).
+Open `.local/review-test-consensus.html` locally. Filter for **Graph wins vs dense**,
+switch between methods, then try **Graph losses vs dense**. Expand a citation
+to inspect its path and digest. Keep the generated viewer local: it contains
+the source excerpts and reference answers.
 
-## FinQA public test: 895 / 1,147
+| Goal | Command | What runs |
+|:--|:--|:--|
+| Verify published numbers | `make benchmark` | Replay all three stages and compare reports byte for byte |
+| Recompute retrieval | `make rerank` | Start HydraDB and verify 4,588 ordered evidence sets; requires Docker Compose, curl and OpenSSL |
+| Inspect fixed-budget answers | `make demo` | Build the original four-way viewer |
+| Check the upstream scorer | `make submission` | Score and package public predictions locally; no upload |
+| Run fresh first-pass inference | `make eval` | **Paid** Bedrock calls for all four methods; [setup and pricing](docs/benchmark.md#paid-evaluation) |
 
-Strict execution accuracy on the same 1,147 questions for every column:
+## How does LedgerLens trace a calculation?
 
-| Retrieval seed | Original | Expanded review | Consensus | Consensus correct |
-|---|---:|---:|---:|---:|
-| Dense | 67.04% | 71.49% | 77.94% | 894 |
-| Fusion | 68.79% | 72.54% | 77.94% | 894 |
-| Table siblings | 70.79% | 72.89% | 77.77% | 892 |
-| SelfGraph + HydraDB | **72.19%** | **74.19%** | **78.03%** | **895** |
+1. [SelfGraph extraction](ledgerlens/graph.py) links a filing excerpt to a schedule, headers, rows, totals, tail periods and numeric disclosures. Gold annotations never enter the index.
+2. [Retrieval](ledgerlens/retrieval.py) keeps two fusion seeds. Live HydraDB traversal supplies typed relationships that help rank the denominator, reporting period or final maturity bucket.
+3. [The reader](ledgerlens/reader.py) proposes up to 12 operations over numbered operands. Python checks page revisions, exact source spans and digests before executing the program.
+4. [Replay](ledgerlens/report.py) translates the calculation into FinQA tokens and checks the result against the upstream executor. The viewer distinguishes graph paths from auxiliary and excerpt evidence.
 
-**Where the graph helps:** with the original fixed evidence budget the graph
-beat dense retrieval by 59 answers and table siblings by 16. The consensus
-reader adds a shared, wider view of the excerpt, executes a second program,
-and adjudicates disagreements. Its graph seed beat dense by just one answer
-(95% paired excerpt interval: -0.53 to +0.72 percentage points). The higher
-score is a system result, not evidence of a larger graph effect.
+## Who would use it?
 
-The graph consensus run had 11 invalid or abstained answers, counted as wrong.
-Estimated unshared reader cost was $0.035 per question. Median and p95 summed
-service times were 4.75 s and 16.01 s. These are archived measurements, not
-latencies of the offline viewer. Upstream program accuracy was 67.57%.
-All results are locally evaluated, not an official ranking. Training exposure
-of the foundation model to public benchmark data is unknown.
+A credit analyst checking a debt maturity schedule needs to verify both the
+amount due and the denominator used in a covenant memo. A reviewer can follow
+each operand instead of reconstructing the calculation from prose.
 
-[Consensus report](docs/consensus-report.json) · [Method and controls](docs/consensus.md) ·
-[Original report](docs/test-report.json) · [Reviewed report](docs/second-pass-report.json)
+The first proposed pilot is one recurring debt review at a boutique credit
+research team. Compare reviewer minutes and sign, unit and period corrections
+against the team's spreadsheet before testing a $149 per seat monthly price.
+This is a pilot proposal, not a claim of customers or validated demand.
 
-## Public FinQA: reviewed answers
+## Scope and ranking
 
-The second pass answered **851/1,147 (74.19%)** correctly. It corrected
-31 first-pass errors and introduced eight. The net gain was 2.01 percentage
-points (95% paired excerpt bootstrap: 0.81 to 3.31). This follow-up experiment
-used the same public questions after the original aggregate score was known.
-It is not a new holdout or an official submission.
+**Is LedgerLens ranked on FinQA?** No. As of 15 December 2026, the
+[public CodaLab board](https://codalab.lisn.upsaclay.fr/competitions/1846/results/2858)
+showed 75.43% as its highest execution score. LedgerLens was evaluated on EC2,
+not submitted. Historical splits and scoring protocols differ. A higher local
+percentage does not establish a world ranking. [Comparison notes](docs/consensus.md#what-the-leaderboard-measures)
 
-| Same review policy | Correct | Execution | Complete evidence | Reader USD/question |
-|---|---:|---:|---:|---:|
-| Dense seed | 820 | 71.49% | 88.32% | 0.01919 |
-| Fusion seed | 832 | 72.54% | 88.40% | 0.01905 |
-| Table siblings | 836 | 72.89% | 89.28% | 0.01867 |
-| Typed graph | 851 | 74.19% | 90.41% | 0.01847 |
+**Can I ask about any filing?** No. The viewer replays recorded questions
+over supplied FinQA excerpts. It is not a hosted chat service, PDF importer or
+cross-filing search engine. Source checks prove which values were used, not
+whether the model chose the right accounting interpretation.
 
-Every method keeps its original evidence and adds up to five items (640
-MiniLM tokens) using lexical scores and adjacency, so the reviewed dense
-seed is **not** a vector-only system. An Opus 4.6 reviewer may keep, replace
-or abstain. A malformed review retains the original result (26 graph cases).
-New operands must reference supplied IDs. We rebind them by source and span
-before replay. The graph leads reviewed dense by 2.70 points (1.24 to 4.29)
-and reviewed siblings by 1.31 points (0.61 to 2.14).
-
-On development data, graph scores were 620/883 originally, 632 with the
-same evidence reviewed, and 648 with expanded review. Outside the 120-item
-pilot (seed 42), expansion improved 538/763 to 559/763, clearing our
-two-point gate. These are development diagnostics, not leaderboard scores.
-The initial pilot used precomputed query embeddings; the full development
-run used online embeddings and is the source of the archived breakdown.
-
-We reused archived first-pass predictions and shared identical review requests
-across methods. The 2,416 distinct public reviews cost an estimated $23.40
-incrementally. Per-method estimates charge both calls at list rates, even for
-shared responses. Graph median summed service time rose from 1.08 to 2.33 s
-(p95 8.20 s reviewed), excluding auxiliary ranking and review replay.
-
-See [review results](docs/second-pass-report.json) and [development results](docs/dev-review-report.json).
-
-```sh
-make replay-reviewed  # no paid inference; re-execute both archived stages
-make demo-reviewed    # .local/review-test-audited.html
-make dev-answers      # paid: 4 x 883 initial answers
-make review-pilot     # paid: review 120 of those graph answers, two contexts
-make dev-review       # paid: both contexts for all 883; reuses pilot cache
-make second-pass      # paid: review the archived public first pass, not a fresh run
-```
-
-## Original public FinQA results
-
-On 15 December 2026 we ran all 1,147 public questions on an EC2 t3.xlarge
-using Claude Opus 4.6 through Bedrock. We checked every non-abstaining
-program against the upstream FinQA executor. This is not a CodaLab submission.
-
-| Retrieval | Correct | Execution | All evidence | Median retrieval | Median total |
-|---|---:|---:|---:|---:|---:|
-| Dense | 769 | 67.04% | 80.56% | 6.8 ms | 1.07 s |
-| Fusion | 789 | 68.79% | 83.70% | 8.0 ms | 1.06 s |
-| Table siblings | 812 | 70.79% | 85.44% | 8.0 ms | 1.06 s |
-| Typed graph | 828 | 72.19% | 86.49% | 28.7 ms | 1.08 s |
-
-The graph gained 73 answers and lost 14 against dense retrieval, a net
-5.14 percentage points (95% paired excerpt bootstrap: 3.30 to 7.05).
-Against siblings it gained 16 and lost none (+1.39 points, 0.69 to 2.20).
-These intervals resample excerpts, not model reruns. A single run per method
-does not separate model variability from retrieval effects. All four methods
-together cost an estimated $42.37 in reader inference. See the [audit report](docs/test-report.json).
-
-## Review without inference
-
-The review copy lets an analyst inspect each recorded calculation, compare
-the four systems and filter for graph wins **or losses**. Select a source to
-see its path and digest. Gold answers are shown for review, not used in retrieval.
-This is an offline benchmark viewer, not a live query endpoint.
-
-```sh
-make replay       # rescore archived predictions with the upstream executor
-make leaderboard  # also refresh the public CodaLab execution column
-make demo         # build .local/review-test.html, no server required
-```
-
-The first two targets download the checksum-pinned upstream Python scorer
-and run its `eval_program` function. The archive retains evidence IDs, graph
-paths, executable steps, usage and timings, not filing excerpts or model prose.
-Replay reconstructs evidence from the pinned source. It does not remeasure
-latency, rerun retrieval or call a model. The demo uses a complete live run
-when available and otherwise reads the archive.
-
-## Run on EC2
-
-We run tests and benchmarks on Linux EC2 instances with Docker Compose v2,
-`uv`, Make, curl and OpenSSL. The first run downloads
-Python 3.12 dependencies, the pinned FinQA data and quantized MiniLM model.
-HydraDB listens on loopback ports 17687 and 19090. Data, token, traces and
-embeddings stay in the ignored `.local/` directory.
-
-```sh
-make test     # EC2 unit tests, mocked Bedrock
-make smoke    # five dev questions, Docker, no paid model
-make dev      # 883 dev questions, five retrieval configurations
-make verify   # audit dev traces and compare to docs/dev-recall.json
-```
-
-`make dev` writes `.local/dev-883-retrieval.jsonl`. All methods share the same
-excerpt, header-aware rows, prose and cap of five items / 768 MiniLM tokens.
-Dense cosine, reciprocal rank fusion, calibrated lexical/dense/year fusion,
-simple sibling expansion and typed graph completion are separate comparisons.
-Graph ranking retains two fusion seeds and boosts related rows, ratio totals,
-requested reporting years and prior periods. The graph contains structure, not
-gold answers. Non-numeric prose can also enter through ordinary retrieval.
-
-**Development only:** 672/883 complete evidence sets for graph versus 589
-dense, 604 RRF, 625 fusion and 653 siblings. These are all-gold retrieval
-counts, not answer accuracy. We inspected dev failures and changed ranking.
-`make verify` resamples the 299 excerpts (5,000 replicates, seed 42);
-intervals are descriptive, not independent test evidence.
-
-## Paid evaluation
-
-Use a configured AWS profile with Bedrock Converse access in us-east-1.
-Use the US Claude Opus 4.6 profile. Defaults are $5.50 input and $27.50
-output per million tokens at the [Bedrock geo cross-region list rate](https://assets.claude.com/737dc651214ef0287cc30253c9ec06d81e285702.pdf).
-Override `INPUT_USD_M` and `OUTPUT_USD_M` together if the rate changes.
-
-```sh
-make setup db
-.venv/bin/python -m ledgerlens.run --live --limit 5 --prices 5.50 27.50
-make eval
-make report  # audit a completed live run again without inference
-```
-
-The pilot makes 20 paid requests. `make eval` runs dense, fusion, siblings and
-graph on all 1,147 [public FinQA test questions](https://github.com/czyssrs/FinQA)
-(4,588 model requests before retries). It sends selected public evidence and
-questions to Bedrock. Identical runs resume from per-request files with the
-original timings. Use a fresh checkout for a fully uncached rerun.
-
-The live reader uses up to **10 items / 1,280 MiniLM tokens** per method
-before adding numeric reference IDs. This differs from the five-item dev
-retrieval diagnostic. All four runs use the same capped evidence selection,
-source-order serialization, reader prompt, temperature zero, 512-token output
-limit, arithmetic and refusal checks. The model emits references, not a final
-number. We selected the reader and budget on development questions only.
-
-Scoring compares final values rounded to five decimals or yes/no against
-`exe_ans`, not program equivalence or a private leaderboard submission. An
-invalid program or refusal counts as incorrect. Live output includes estimated
-reader charges, token counts, latency and evidence paths. Timing sums online
-query embedding, ranking, traversal where applicable, and reader/replay,
-excluding document indexing and client queue time. Estimates exclude EC2,
-storage, taxes and retries not in the response's usage counters. Ingestion
-uses a local CPU encoder and deterministic SelfGraph extraction, with no LLM bill.
-Source offsets refer to serialized evidence, not PDF coordinates. A matching
-number does not establish that the model chose the correct period or units.
-
-## Reading the leaderboard
-
-Compare only execution accuracy with the [public test results](https://codalab.lisn.upsaclay.fr/competitions/1846/results/2858).
-The snapshot is from 15 December 2026. It is not a private-test result or a
-ranking across all published research. A local run is not an official submission.
-
-The [May 11 release](https://github.com/czyssrs/FinQA/tree/b2eaa7156acb7d12fecc7386b92dd4bf82f9cc52)
-had 1,050 questions. The [June 6 release](https://github.com/czyssrs/FinQA/tree/0f16e2867befa6840783e58be38c9efb9229d742)
-has 1,147. At two decimals, 792/1,050 rounds to the displayed 75.43%, but
-no integer numerator over 1,147 does. We do not know each entrant's exact
-denominator. The report therefore shows a historical cross-check using the
-same predictions after verifying every shared question, excerpt and label.
-The full 1,147 remain primary; we never choose the better of the two.
-
-See the [execution plan](docs/plan/ledgerlens.md) for the original experiment
-design and commercial hypothesis.
+**Where are the data and model outputs?** The repository contains compact
+execution traces and aggregate results. Raw filings, model prose, credentials
+and generated HTML stay outside Git. See the [FinQA dataset and terms](https://github.com/czyssrs/FinQA)
+and [reproduction runbook](docs/release.md).
