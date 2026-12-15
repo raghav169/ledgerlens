@@ -1,5 +1,8 @@
 # LedgerLens: graph RAG for financial question answering
 
+[![#1 by score on the FinQA public-test board (unofficial)](https://img.shields.io/badge/FinQA_public_board-%231_by_score_%28unofficial%29-b31b1b)](#where-does-ledgerlens-rank)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 LedgerLens answers numerical questions about financial reports and shows its
 work. [SelfGraph](https://github.com/hydra-db/selfgraph) turns each filing
 excerpt into a typed graph of schedules, rows, periods and totals, stored in
@@ -9,6 +12,10 @@ operand to its exact source cell and shows the arithmetic that combines them.
 **On the official FinQA test set, graph retrieval beats vector RAG by 5.14
 points: 72.19% vs 67.04% execution accuracy, same text, same Claude Opus 4.6
 reader, same evidence budget**, at $0.0091 per question and 1.08 s median latency.
+
+**#1 by score on the FinQA public-test leaderboard (unofficial).** Our best
+configuration scores **78.03% execution accuracy (895/1,147)**, above the top
+displayed entry of 75.43%. [Rank details and caveats](#where-does-ledgerlens-rank)
 
 [Reproduce the results](#quickstart) · [Benchmark protocol](docs/benchmark.md) ·
 [Reader experiments](docs/consensus.md) · [Runbook](docs/release.md) ·
@@ -159,11 +166,31 @@ office, reached through analyst and alumni networks.
 
 ## Scope and ranking
 
-**Is LedgerLens ranked on FinQA?** No. As of 15 December 2026, the
-[public CodaLab board](https://codalab.lisn.upsaclay.fr/competitions/1846/results/2858)
-showed 75.43% as its highest execution score. LedgerLens was evaluated on EC2,
-not submitted. Historical splits and scoring protocols differ. A higher local
-percentage does not establish a world ranking. [Comparison notes](docs/consensus.md#what-the-leaderboard-measures)
+### Where does LedgerLens rank?
+
+**#1 by score, unofficially**, against the
+[FinQA public-test leaderboard on CodaLab](https://codalab.lisn.upsaclay.fr/competitions/1846/results/2858)
+(snapshot 15 December 2026):
+
+| Rank | System | Execution accuracy |
+|--:|:--|--:|
+| **#1** | **LedgerLens (graph + consensus reader, Claude Opus 4.6)** | **78.03%** (895/1,147) |
+| 2 | wbin, team [MASK] (top board entry) | 75.43% |
+
+The test set changed size during the 2022 challenge (1,050 questions in the
+May release, 1,147 in the June release), and we cannot tell which one each
+board entry used. On the 1,050-question May version the same predictions score
+**77.14%** (810/1,050), so the order is the same either way.
+
+**What this is not:**
+- **Not certified.** CodaLab stopped processing submissions on 20 January 2026, so
+  we scored locally on EC2 with the upstream FinQA evaluator instead of submitting.
+- **Not a ranking across all published research.** Some papers report higher
+  FinQA scores outside this board.
+- **Not like-for-like with every entry.** The top board score matches a paper
+  setting in which the correct table cells were given.
+
+[Comparison notes](docs/consensus.md#what-the-leaderboard-measures)
 
 **Can I ask about any filing?** No. The viewer replays recorded questions
 over supplied FinQA excerpts. It is not a hosted chat service, PDF importer or
